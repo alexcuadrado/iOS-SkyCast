@@ -15,6 +15,7 @@ class CustomCurrentTimeTableViewCell: UITableViewCell {
     
     override func awakeFromNib() {
         super.awakeFromNib()
+        print("A")
     }
 
     func configure(title: String, subtitle: String, image: UIImage?) {
