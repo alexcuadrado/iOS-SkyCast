@@ -42,7 +42,6 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
         ) as! CustomCurrentTimeTableViewCell
 
         let item = data[indexPath.row]
-        print("test")
         cell.configure(title: item.0,
                        subtitle: item.1,
                        image: UIImage(systemName: "star"))
