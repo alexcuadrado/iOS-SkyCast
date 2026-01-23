@@ -17,14 +17,15 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
+    private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [SavedLocation] = [
-        SavedLocation(city: "Madrid", country: "Spain", temperature: "24°", iconSystemName: "sun.max"),
-        SavedLocation(city: "Barcelona", country: "Spain", temperature: "21°", iconSystemName: "cloud.sun"),
-        SavedLocation(city: "London", country: "United Kingdom", temperature: "12°", iconSystemName: "cloud.drizzle"),
-        SavedLocation(city: "Paris", country: "France", temperature: "16°", iconSystemName: "cloud"),
-        SavedLocation(city: "Berlin", country: "Germany", temperature: "10°", iconSystemName: "cloud.rain")
+        SavedLocation(city: "Madrid", country: "Spain", latitude: 40.4168, longitude: -3.7038),
+        SavedLocation(city: "Barcelona", country: "Spain", latitude: 41.3874, longitude: 2.1686),
+        SavedLocation(city: "London", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276),
+        SavedLocation(city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522),
+        SavedLocation(city: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050)
     ]
 
     override func viewDidLoad() {
@@ -40,6 +41,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.delegate = self
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
+
+        Task { await refreshSavedLocationsWeather() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -115,8 +118,10 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private struct SavedLocation {
         let city: String
         let country: String
-        let temperature: String
-        let iconSystemName: String
+        let latitude: Double
+        let longitude: Double
+        var temperature: String = "--"
+        var iconSystemName: String = "cloud"
     }
 
     // MARK: - UITableViewDataSource
@@ -180,6 +185,24 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let availableHeight = max(0, view.safeAreaLayoutGuide.layoutFrame.height - searchBar.frame.maxY - 16)
         suggestionsHeightConstraint.constant = min(contentHeight, availableHeight)
         view.layoutIfNeeded()
+    }
+
+    private func refreshSavedLocationsWeather() async {
+        for index in savedLocations.indices {
+            let location = savedLocations[index]
+            do {
+                let response = try await weatherService.fetchWeather(lat: location.latitude, lon: location.longitude)
+                guard let currentSeries = response.properties.timeseries.first else { continue }
+                let current = WeatherMapper.makeCurrent(from: currentSeries)
+                await MainActor.run {
+                    savedLocations[index].temperature = current.temperatureText
+                    savedLocations[index].iconSystemName = current.systemIconName
+                    savedLocationsTableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+                }
+            } catch {
+                print("Saved location weather error for \(location.city): \(error)")
+            }
+        }
     }
 
 }
