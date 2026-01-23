@@ -11,30 +11,15 @@ class TimeViewController: UIViewController {
     
 
     @IBOutlet weak var tableView: UITableView!
-    
-    let data = [
-        ("22º", "Mostly Sunny")
-    ]
 
-    private let hourlyItems: [HourlyItem] = [
-        HourlyItem(hour: "12:00", temperature: "22º", systemIconName: "sun.max"),
-        HourlyItem(hour: "13:00", temperature: "23º", systemIconName: "sun.max.fill"),
-        HourlyItem(hour: "14:00", temperature: "24º", systemIconName: "sun.max"),
-        HourlyItem(hour: "15:00", temperature: "24º", systemIconName: "cloud.sun"),
-        HourlyItem(hour: "16:00", temperature: "23º", systemIconName: "cloud.sun.fill"),
-        HourlyItem(hour: "17:00", temperature: "21º", systemIconName: "cloud"),
-        HourlyItem(hour: "18:00", temperature: "19º", systemIconName: "cloud.sun"),
-        HourlyItem(hour: "19:00", temperature: "17º", systemIconName: "cloud"),
-        HourlyItem(hour: "20:00", temperature: "16º", systemIconName: "cloud.moon"),
-        HourlyItem(hour: "21:00", temperature: "14º", systemIconName: "moon.stars")
-    ]
+    private let weatherService = MetNoWeatherService(
+        userAgent: "SkyCast3/1.0 (iOS; contact: hello@example.com)"
+    )
+    private let location = (lat: 41.3874, lon: 2.1686)
 
-    private let weeklyItems: [DailyForecastItem] = [
-        DailyForecastItem(day: "Today", minTemperature: 16, maxTemperature: 24, systemIconName: "sun.max.fill"),
-        DailyForecastItem(day: "Wednesday", minTemperature: 15, maxTemperature: 22, systemIconName: "cloud.sun.fill"),
-        DailyForecastItem(day: "Thursday", minTemperature: 14, maxTemperature: 19, systemIconName: "cloud.rain.fill"),
-        DailyForecastItem(day: "Friday", minTemperature: 13, maxTemperature: 18, systemIconName: "cloud.sun.bolt.fill")
-    ]
+    private var currentItem: CurrentWeatherItem?
+    private var hourlyItems: [HourlyItem] = []
+    private var weeklyItems: [DailyForecastItem] = []
 
     private var weeklyTemperatureRange: ClosedRange<Double> {
         let minValue = weeklyItems.map { $0.minTemperature }.min() ?? 0
@@ -60,6 +45,27 @@ class TimeViewController: UIViewController {
 
         tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "WeeklyForecastCell")
+
+        Task { await loadWeather() }
+    }
+
+    private func loadWeather() async {
+        do {
+            let response = try await weatherService.fetchWeather(lat: location.lat, lon: location.lon)
+            let now = Date()
+            guard let currentSeries = response.properties.timeseries.first else { return }
+            let current = WeatherMapper.makeCurrent(from: currentSeries)
+            let hourly = WeatherMapper.makeHourly(from: response.properties.timeseries, now: now, limit: 10)
+            let daily = WeatherMapper.makeDaily(from: response.properties.timeseries)
+            await MainActor.run {
+                self.currentItem = current
+                self.hourlyItems = hourly
+                self.weeklyItems = daily
+                self.tableView.reloadData()
+            }
+        } catch {
+            print("Weather fetch error: \(error)")
+        }
     }
 }
 
@@ -86,11 +92,12 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
                 for: indexPath
             ) as! CustomCurrentTimeTableViewCell
 
-            if !data.isEmpty {
-                let item = data[0]
-                cell.configure(title: item.0,
-                               subtitle: item.1,
-                               image: UIImage(systemName: "sun.min"))
+            if let item = currentItem {
+                cell.configure(
+                    title: item.temperatureText,
+                    subtitle: item.conditionText,
+                    image: UIImage(systemName: item.systemIconName)
+                )
             }
             return cell
 
