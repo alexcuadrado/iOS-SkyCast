@@ -29,7 +29,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             forCellReuseIdentifier: "LocationTableCell"
         )
         suggestionsTableView.tableFooterView = UIView()
-        suggestionsTableView.isHidden = true
+        suggestions = [
+            GeoSearchResult(name: "Madrid", latitude: 40.4168, longitude: -3.7038, country: "Spain"),
+            GeoSearchResult(name: "Barcelona", latitude: 41.3851, longitude: 2.1734, country: "Spain"),
+            GeoSearchResult(name: "Paris", latitude: 48.8566, longitude: 2.3522, country: "France"),
+            GeoSearchResult(name: "New York", latitude: 40.7128, longitude: -74.0060, country: "USA")
+        ]
+        suggestionsTableView.isHidden = suggestions.isEmpty
+        suggestionsTableView.reloadData()
     }
 
     override func viewDidLayoutSubviews() {
@@ -115,9 +122,13 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         ) as? LocationTableViewCell ?? UITableViewCell(style: .subtitle, reuseIdentifier: "LocationTableCell")
 
         let item = suggestions[indexPath.row]
-        cell.textLabel?.text = item.name
-        // Valor por defecto si no hay país
-        cell.detailTextLabel?.text = item.country ?? "Unknown"
+        if let locationCell = cell as? LocationTableViewCell {
+            locationCell.configure(city: item.name, country: item.country)
+        } else {
+            cell.textLabel?.text = item.name
+            // Valor por defecto si no hay país
+            cell.detailTextLabel?.text = item.country ?? "Unknown"
+        }
         cell.selectionStyle = .none
         return cell
     }
