@@ -90,29 +90,29 @@ struct WeatherMapper {
     private static func description(for code: String) -> String {
         switch code {
         case "clearsky_day", "clearsky_night", "clearsky_polartwilight":
-            return "Cielo despejado"
+            return "Clear sky"
         case "fair_day", "fair_night", "fair_polartwilight":
-            return "Despejado"
+            return "Fair"
         case "partlycloudy_day", "partlycloudy_night", "partlycloudy_polartwilight":
-            return "Parcialmente nublado"
+            return "Partly cloudy"
         case "cloudy":
-            return "Nublado"
+            return "Cloudy"
         case "lightrain", "lightrainshowers_day", "lightrainshowers_night", "lightrainshowers_polartwilight":
-            return "Lluvia ligera"
+            return "Light rain"
         case "rain", "rainshowers_day", "rainshowers_night", "rainshowers_polartwilight":
-            return "Lluvia"
+            return "Rain"
         case "heavyrain", "heavyrainshowers_day", "heavyrainshowers_night", "heavyrainshowers_polartwilight":
-            return "Lluvia intensa"
+            return "Heavy rain"
         case "snow", "snowshowers_day", "snowshowers_night", "snowshowers_polartwilight":
-            return "Nieve"
+            return "Snow"
         case "fog":
-            return "Niebla"
+            return "Fog"
         case "sleet", "sleetshowers_day", "sleetshowers_night", "sleetshowers_polartwilight":
-            return "Aguanieve"
+            return "Sleet"
         case "thunderstorm", "rainandthunder", "rainshowersandthunder_day", "rainshowersandthunder_night", "rainshowersandthunder_polartwilight":
-            return "Tormenta"
+            return "Thunderstorm"
         default:
-            return "Tiempo variable"
+            return "Variable"
         }
     }
 
