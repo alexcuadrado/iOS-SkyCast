@@ -663,7 +663,6 @@
                     </view>
                     <tabBarItem key="tabBarItem" title="Weather" image="sun.min.fill" catalog="system" id="z0X-8E-b5b"/>
                     <connections>
-                        <outlet property="locationButton" destination="2TJ-6i-1RX" id="n1n-yd-0bp"/>
                         <outlet property="tableView" destination="9yJ-zl-Htu" id="zfa-Fh-T5g"/>
                     </connections>
                 </viewController>

@@ -12,14 +12,12 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     
 
     @IBOutlet weak var tableView: UITableView!
-    @IBOutlet weak var locationButton: UIButton!
 
     private let weatherService = MetNoWeatherService(
         userAgent: "SkyCast3/1.0"
     )
     private let fallbackLocation = (lat: 41.3874, lon: 2.1686)
     private let locationManager = CLLocationManager()
-    private let geocoder = CLGeocoder()
     private var isLoadingWeather = false
 
     private var currentItem: CurrentWeatherItem?
@@ -55,7 +53,6 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     }
 
     private func configureLocation() {
-        updateCityTitle("Current Location")
         locationManager.delegate = self
         locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
         locationManager.requestWhenInUseAuthorization()
@@ -64,12 +61,10 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         case .authorizedAlways, .authorizedWhenInUse:
             locationManager.startUpdatingLocation()
         case .denied, .restricted:
-            updateCityTitle("Barcelona")
             Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
         case .notDetermined:
             break
         @unknown default:
-            updateCityTitle("Barcelona")
             Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
         }
     }
@@ -105,12 +100,10 @@ extension TimeViewController {
         case .authorizedAlways, .authorizedWhenInUse:
             manager.startUpdatingLocation()
         case .denied, .restricted:
-            updateCityTitle("Barcelona")
             Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
         case .notDetermined:
             break
         @unknown default:
-            updateCityTitle("Barcelona")
             Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
         }
     }
@@ -118,40 +111,12 @@ extension TimeViewController {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         manager.stopUpdatingLocation()
-        updateCityTitle(from: location)
         Task { await loadWeather(lat: location.coordinate.latitude, lon: location.coordinate.longitude) }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         print("Location error: \(error.localizedDescription)")
-        updateCityTitle("Barcelona")
         Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
-    }
-
-    private func updateCityTitle(_ title: String) {
-        if var config = locationButton?.configuration {
-            config.title = title
-            locationButton.configuration = config
-        } else {
-            locationButton?.setTitle(title, for: .normal)
-        }
-    }
-
-    private func updateCityTitle(from location: CLLocation) {
-        geocoder.reverseGeocodeLocation(location) { [weak self] placemarks, error in
-            guard let self = self else { return }
-            if let city = placemarks?.first?.locality, !city.isEmpty {
-                DispatchQueue.main.async {
-                    self.updateCityTitle(city)
-                }
-            } else if let name = placemarks?.first?.name, !name.isEmpty {
-                DispatchQueue.main.async {
-                    self.updateCityTitle(name)
-                }
-            } else if let error = error {
-                print("Geocoding error: \(error.localizedDescription)")
-            }
-        }
     }
 }
 
