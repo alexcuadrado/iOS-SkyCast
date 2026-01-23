@@ -6,6 +6,8 @@
 //
 
 import UIKit
+import FirebaseAuth
+import FirebaseFirestore
 
 class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
@@ -18,15 +20,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
+    private let firestore = Firestore.firestore()
+    private var locationsListener: ListenerRegistration?
     
     private var suggestions: [GeoSearchResult] = []
-    private var savedLocations: [SavedLocation] = [
-        SavedLocation(city: "Madrid", country: "Spain", latitude: 40.4168, longitude: -3.7038),
-        SavedLocation(city: "Barcelona", country: "Spain", latitude: 41.3874, longitude: 2.1686),
-        SavedLocation(city: "London", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276),
-        SavedLocation(city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522),
-        SavedLocation(city: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050)
-    ]
+    private var savedLocations: [SavedLocation] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -42,7 +40,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
 
-        Task { await refreshSavedLocationsWeather() }
+        startLocationsListener()
+    }
+
+    deinit {
+        locationsListener?.remove()
     }
 
     override func viewDidLayoutSubviews() {
@@ -116,12 +118,20 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     }
 
     private struct SavedLocation {
+        let id: String
         let city: String
         let country: String
         let latitude: Double
         let longitude: Double
         var temperature: String = "--"
         var iconSystemName: String = "cloud"
+    }
+
+    private var locationsCollection: CollectionReference {
+        if let uid = Auth.auth().currentUser?.uid {
+            return firestore.collection("users").document(uid).collection("locations")
+        }
+        return firestore.collection("locations")
     }
 
     // MARK: - UITableViewDataSource
@@ -152,6 +162,9 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 
         let item = savedLocations[indexPath.row]
         cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
+        cell.onDelete = { [weak self] in
+            self?.deleteLocation(id: item.id)
+        }
         cell.selectionStyle = .none
         return cell
     }
@@ -172,6 +185,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         // Manejo seguro del opcional
         let countryName = item.country ?? "Unknown"
         print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
+
+        addLocationToFirestore(city: item.name,
+                               country: countryName,
+                               latitude: item.latitude,
+                               longitude: item.longitude)
     }
 
     private func updateSuggestionsHeight() {
@@ -187,14 +205,69 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         view.layoutIfNeeded()
     }
 
+    private func startLocationsListener() {
+        locationsListener?.remove()
+        locationsListener = locationsCollection
+            .order(by: "createdAt", descending: false)
+            .addSnapshotListener { [weak self] snapshot, error in
+                guard let self else { return }
+                if let error {
+                    print("Firestore locations error: \(error)")
+                    return
+                }
+
+                let docs = snapshot?.documents ?? []
+                self.savedLocations = docs.compactMap { doc in
+                    let data = doc.data()
+                    guard let city = data["city"] as? String,
+                          let latitude = data["latitude"] as? Double,
+                          let longitude = data["longitude"] as? Double else { return nil }
+                    let country = data["country"] as? String ?? "Unknown"
+                    return SavedLocation(id: doc.documentID,
+                                        city: city,
+                                        country: country,
+                                        latitude: latitude,
+                                        longitude: longitude)
+                }
+
+                self.savedLocationsTableView.reloadData()
+                Task { await self.refreshSavedLocationsWeather() }
+            }
+    }
+
+    private func addLocationToFirestore(city: String, country: String, latitude: Double, longitude: Double) {
+        let data: [String: Any] = [
+            "city": city,
+            "country": country,
+            "latitude": latitude,
+            "longitude": longitude,
+            "createdAt": FieldValue.serverTimestamp()
+        ]
+
+        locationsCollection.addDocument(data: data) { error in
+            if let error {
+                print("Firestore add location error: \(error)")
+            }
+        }
+    }
+
+    private func deleteLocation(id: String) {
+        locationsCollection.document(id).delete { error in
+            if let error {
+                print("Firestore delete location error: \(error)")
+            }
+        }
+    }
+
     private func refreshSavedLocationsWeather() async {
-        for index in savedLocations.indices {
-            let location = savedLocations[index]
+        let locations = savedLocations
+        for location in locations {
             do {
                 let response = try await weatherService.fetchWeather(lat: location.latitude, lon: location.longitude)
                 guard let currentSeries = response.properties.timeseries.first else { continue }
                 let current = WeatherMapper.makeCurrent(from: currentSeries)
                 await MainActor.run {
+                    guard let index = savedLocations.firstIndex(where: { $0.id == location.id }) else { return }
                     savedLocations[index].temperature = current.temperatureText
                     savedLocations[index].iconSystemName = current.systemIconName
                     savedLocationsTableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
