@@ -29,29 +29,52 @@ class TimeViewController: UIViewController {
         HourlyItem(hour: "21:00", temperature: "14º", systemIconName: "moon.stars")
     ]
 
+    private let weeklyItems: [DailyForecastItem] = [
+        DailyForecastItem(day: "Today", minTemperature: 16, maxTemperature: 24, systemIconName: "sun.max.fill"),
+        DailyForecastItem(day: "Wednesday", minTemperature: 15, maxTemperature: 22, systemIconName: "cloud.sun.fill"),
+        DailyForecastItem(day: "Thursday", minTemperature: 14, maxTemperature: 19, systemIconName: "cloud.rain.fill"),
+        DailyForecastItem(day: "Friday", minTemperature: 13, maxTemperature: 18, systemIconName: "cloud.sun.bolt.fill")
+    ]
+
+    private var weeklyTemperatureRange: ClosedRange<Double> {
+        let minValue = weeklyItems.map { $0.minTemperature }.min() ?? 0
+        let maxValue = weeklyItems.map { $0.maxTemperature }.max() ?? minValue + 1
+        return minValue...(maxValue > minValue ? maxValue : minValue + 1)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.separatorStyle = .none
+        if #available(iOS 15.0, *) {
+            tableView.sectionHeaderTopPadding = 0
+        }
         
         tableView.register(UINib(nibName: "CustomCurrentTimeTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "CustomCell")
                            
         tableView.register(UINib(nibName: "HourlyTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "HourlyTableCell")
+
+        tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "WeeklyForecastCell")
     }
 }
 
 extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
 
     func numberOfSections(in tableView: UITableView) -> Int {
-        return 2
+        return 3
     }
 
     func tableView(_ tableView: UITableView,
                    numberOfRowsInSection section: Int) -> Int {
-        return 1
+        if section < 2 {
+            return 1
+        }
+        return weeklyItems.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -71,7 +94,7 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
             }
             return cell
 
-        } else {
+        } else if indexPath.section == 1 {
             // --- SECTION 1: Hourly ---
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: "HourlyTableCell",
@@ -81,15 +104,54 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
             cell.configure(with: hourlyItems)
             
             return cell
+        } else {
+            // --- SECTION 2: 7-Day Forecast ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "WeeklyForecastCell",
+                for: indexPath
+            ) as! WeeklyForecastTableViewCell
+
+            let item = weeklyItems[indexPath.row]
+            cell.configure(with: item, overallRange: weeklyTemperatureRange)
+
+            return cell
         }
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if indexPath.section == 0 {
+        switch indexPath.section {
+        case 0:
             return 200
-        } else {
+        case 1:
             return 200
+        default:
+            return 108
         }
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return section == 2 ? 44 : CGFloat.leastNormalMagnitude
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard section == 2 else { return nil }
+        let headerView = UIView()
+        headerView.backgroundColor = .clear
+
+        let titleLabel = UILabel()
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = "7-Day Forecast"
+        titleLabel.font = UIFont.preferredFont(forTextStyle: .headline)
+        titleLabel.textColor = UIColor.label
+
+        headerView.addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor, constant: 16),
+            titleLabel.bottomAnchor.constraint(equalTo: headerView.bottomAnchor, constant: -8)
+        ])
+
+        return headerView
     }
 }
 
