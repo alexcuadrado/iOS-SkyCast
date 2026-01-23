@@ -159,19 +159,32 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     // MARK: - UITableViewDelegate
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard tableView == suggestionsTableView else { return }
+        if tableView == suggestionsTableView {
+            let item = suggestions[indexPath.row]
+            searchBar.text = item.name
+            suggestions = []
+            suggestionsTableView.isHidden = true
+            suggestionsTableView.reloadData()
+            updateSuggestionsHeight()
+            view.endEditing(true)
 
-        let item = suggestions[indexPath.row]
-        searchBar.text = item.name
-        suggestions = []
-        suggestionsTableView.isHidden = true
-        suggestionsTableView.reloadData()
-        updateSuggestionsHeight()
-        view.endEditing(true)
+            // Manejo seguro del opcional
+            let countryName = item.country ?? "Unknown"
+            print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
+            return
+        }
 
-        // Manejo seguro del opcional
-        let countryName = item.country ?? "Unknown"
-        print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
+        let item = savedLocations[indexPath.row]
+        NotificationCenter.default.post(
+            name: .savedLocationSelected,
+            object: nil,
+            userInfo: [
+                "lat": item.latitude,
+                "lon": item.longitude,
+                "city": item.city
+            ]
+        )
+        tabBarController?.selectedIndex = 0
     }
 
     private func updateSuggestionsHeight() {
@@ -205,4 +218,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         }
     }
 
+}
+
+extension Notification.Name {
+    static let savedLocationSelected = Notification.Name("savedLocationSelected")
 }

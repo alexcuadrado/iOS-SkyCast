@@ -53,11 +53,32 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         
         defaultLocationTitle = locationButton.configuration?.title ?? locationButton.currentTitle ?? "Barcelona"
         locationButton.addTarget(self, action: #selector(handleLocationButtonTap), for: .touchUpInside)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleSavedLocationSelected(_:)),
+            name: .savedLocationSelected,
+            object: nil
+        )
         configureLocation()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     @objc private func handleLocationButtonTap() {
         tabBarController?.selectedIndex = 1
+    }
+
+    @objc private func handleSavedLocationSelected(_ notification: Notification) {
+        guard
+            let userInfo = notification.userInfo,
+            let lat = userInfo["lat"] as? Double,
+            let lon = userInfo["lon"] as? Double,
+            let city = userInfo["city"] as? String
+        else { return }
+
+        Task { await loadWeather(lat: lat, lon: lon, isCurrentLocation: false, locationTitle: city) }
     }
     
     private func configureLocation() {
@@ -77,7 +98,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         }
     }
     
-    private func loadWeather(lat: Double, lon: Double, isCurrentLocation: Bool) async {
+    private func loadWeather(lat: Double, lon: Double, isCurrentLocation: Bool, locationTitle: String? = nil) async {
         guard !isLoadingWeather else { return }
         isLoadingWeather = true
         defer { isLoadingWeather = false }
@@ -92,7 +113,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
                 self.currentItem = current
                 self.hourlyItems = hourly
                 self.weeklyItems = daily
-                let buttonTitle = isCurrentLocation ? "Current location" : (self.defaultLocationTitle ?? "Barcelona")
+                let buttonTitle = locationTitle ?? (isCurrentLocation ? "Current location" : (self.defaultLocationTitle ?? "Barcelona"))
                 self.updateLocationButtonTitle(buttonTitle)
                 self.tableView.reloadData()
             }
