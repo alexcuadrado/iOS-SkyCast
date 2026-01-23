@@ -19,11 +19,18 @@ class ViewController: UIViewController {
     
     @IBAction func faceIDButton(_ sender: Any) {
         do {
-            let userDetected = try fetchCualquierCredencial()
+            let credentials = try fetchTodasLasCredenciales()
             
-            // Si llegamos aquí, tenemos usuario y pass
-            print("He encontrado a: \(userDetected.username)")
-            print("He encontrado a: \(userDetected.password)")
+            if credentials.isEmpty {
+                print("No hay credenciales previas.")
+                return
+            }
+            
+            if credentials.count == 1, let only = credentials.first {
+                navigateToLogin(with: only)
+            } else {
+                presentCredentialPicker(credentials, sender: sender)
+            }
             
         } catch {
             // Si no hay nada (-25300) o cancela, simplemente no hacemos nada
@@ -88,13 +95,21 @@ class ViewController: UIViewController {
     }
     
     func fetchCualquierCredencial() throws -> Credentials {
+        let credentials = try fetchTodasLasCredenciales()
+        guard let first = credentials.first else {
+            throw KeychainError.noPassword
+        }
+        return first
+    }
+    
+    func fetchTodasLasCredenciales() throws -> [Credentials] {
         let context = LAContext()
         context.localizedReason = "Inicia sesión automáticamente"
         
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "AppLoginService", // Buscamos por el nombre de la App
-            kSecMatchLimit as String: kSecMatchLimitOne,   // Dame el primero que encuentres
+            kSecMatchLimit as String: kSecMatchLimitAll,   // Dame todos
             kSecReturnAttributes as String: true,          // Necesito el Email (Account)
             kSecReturnData as String: true,                // Necesito la Password
             kSecUseAuthenticationContext as String: context,
@@ -108,14 +123,62 @@ class ViewController: UIViewController {
             throw KeychainError.unhandledError(status: status)
         }
         
-        guard let existingItem = item as? [String: Any],
-              let email = existingItem[kSecAttrAccount as String] as? String,
-              let passwordData = existingItem[kSecValueData as String] as? Data,
-              let password = String(data: passwordData, encoding: .utf8) else {
+        guard let items = item as? [[String: Any]] else {
             throw KeychainError.unexpectedPasswordData
         }
         
-        return Credentials(username: email, password: password)
+        var results: [Credentials] = []
+        for existingItem in items {
+            guard let email = existingItem[kSecAttrAccount as String] as? String,
+                  let passwordData = existingItem[kSecValueData as String] as? Data,
+                  let password = String(data: passwordData, encoding: .utf8) else {
+                continue
+            }
+            results.append(Credentials(username: email, password: password))
+        }
+        
+        return results
+    }
+    
+    func presentCredentialPicker(_ credentials: [Credentials], sender: Any) {
+        let alert = UIAlertController(title: "Selecciona un usuario", message: nil, preferredStyle: .actionSheet)
+        
+        for cred in credentials {
+            let action = UIAlertAction(title: cred.username, style: .default) { _ in
+                self.navigateToLogin(with: cred)
+            }
+            alert.addAction(action)
+        }
+        
+        let cancel = UIAlertAction(title: "Cancelar", style: .cancel, handler: nil)
+        alert.addAction(cancel)
+        
+        if let popover = alert.popoverPresentationController {
+            if let view = sender as? UIView {
+                popover.sourceView = view
+                popover.sourceRect = view.bounds
+            } else {
+                popover.sourceView = self.view
+                popover.sourceRect = CGRect(x: self.view.bounds.midX, y: self.view.bounds.midY, width: 0, height: 0)
+            }
+        }
+        
+        self.present(alert, animated: true)
+    }
+    
+    func navigateToLogin(with credentials: Credentials) {
+        let storyboard = UIStoryboard(name: "Main", bundle: nil)
+        guard let loginVC = storyboard.instantiateViewController(withIdentifier: "LogInVC") as? LogInViewController else {
+            return
+        }
+        loginVC.emailTemporal = credentials.username
+        loginVC.passwordTemporal = credentials.password
+        
+        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+              let window = windowScene.windows.first else { return }
+        
+        window.rootViewController = loginVC
+        UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: nil)
     }
     
 }
