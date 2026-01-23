@@ -52,7 +52,12 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
                            forCellReuseIdentifier: "WeeklyForecastCell")
         
         defaultLocationTitle = locationButton.configuration?.title ?? locationButton.currentTitle ?? "Barcelona"
+        locationButton.addTarget(self, action: #selector(handleLocationButtonTap), for: .touchUpInside)
         configureLocation()
+    }
+
+    @objc private func handleLocationButtonTap() {
+        tabBarController?.selectedIndex = 1
     }
     
     private func configureLocation() {
