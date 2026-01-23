@@ -34,6 +34,19 @@ class LogInViewController: UIViewController {
         emailTextField.text = emailTemporal
         paswordTextField.text = passwordTemporal
     }
+
+    func deleteKeyChainItem(email: String) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: email,
+            kSecAttrService as String: "AppLoginService"
+        ]
+
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.unhandledError(status: status)
+        }
+    }
     
     @IBAction func logInButtonPressed(_ sender: Any) {
         // Validación de campos vacíos
@@ -88,7 +101,11 @@ class LogInViewController: UIViewController {
         let status = SecItemAdd(query as CFDictionary, nil)
 
         if status == errSecDuplicateItem {
-            try updateKeyChainItem(email: email, password: password)
+            try deleteKeyChainItem(email: email)
+            let retryStatus = SecItemAdd(query as CFDictionary, nil)
+            guard retryStatus == errSecSuccess else {
+                throw KeychainError.unhandledError(status: retryStatus)
+            }
         } else if status != errSecSuccess {
             throw KeychainError.unhandledError(status: status)
         }
