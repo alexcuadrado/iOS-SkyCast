@@ -12,6 +12,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     
 
     @IBOutlet weak var tableView: UITableView!
+    @IBOutlet weak var locationButton: UIButton!
 
     private let weatherService = MetNoWeatherService(
         userAgent: "SkyCast3/1.0"
@@ -23,7 +24,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     private var currentItem: CurrentWeatherItem?
     private var hourlyItems: [HourlyItem] = []
     private var weeklyItems: [DailyForecastItem] = []
-    private var locationDisplayText: String?
+    private var defaultLocationTitle: String?
 
     private var weeklyTemperatureRange: ClosedRange<Double> {
         let minValue = weeklyItems.map { $0.minTemperature }.min() ?? 0
@@ -50,6 +51,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "WeeklyForecastCell")
 
+        defaultLocationTitle = locationButton.currentTitle
         configureLocation()
     }
 
@@ -85,7 +87,8 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
                 self.currentItem = current
                 self.hourlyItems = hourly
                 self.weeklyItems = daily
-                self.locationDisplayText = isCurrentLocation ? "Current location" : nil
+                let buttonTitle = isCurrentLocation ? "Current location" : (self.defaultLocationTitle ?? "")
+                self.locationButton.setTitle(buttonTitle, for: .normal)
                 self.tableView.reloadData()
             }
         } catch {
@@ -146,15 +149,9 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
             ) as! CustomCurrentTimeTableViewCell
 
             if let item = currentItem {
-                let subtitleText: String
-                if let locationText = locationDisplayText {
-                    subtitleText = "\(locationText) • \(item.conditionText)"
-                } else {
-                    subtitleText = item.conditionText
-                }
                 cell.configure(
                     title: item.temperatureText,
-                    subtitle: subtitleText,
+                    subtitle: item.conditionText,
                     image: UIImage(systemName: item.systemIconName)
                 )
             }
