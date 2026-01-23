@@ -13,9 +13,7 @@ class TimeViewController: UIViewController {
     @IBOutlet weak var tableView: UITableView!
     
     let data = [
-        ("Título 1", "Subtítulo 1"),
-        ("Título 2", "Subtítulo 2"),
-        ("Título 3", "Subtítulo 3")
+        ("22º", "Sun")
     ]
 
     override func viewDidLoad() {
@@ -23,7 +21,6 @@ class TimeViewController: UIViewController {
 
         tableView.delegate = self
         tableView.dataSource = self
-        // Register the custom cell nib to ensure outlets are loaded
         tableView.register(UINib(nibName: "CustomCurrentTimeTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "CustomCell")
     }
@@ -47,9 +44,17 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
         let item = data[indexPath.row]
         cell.configure(title: item.0,
                        subtitle: item.1,
-                       image: UIImage(systemName: "star"))
+                       image: UIImage(systemName: "sun.min"))
 
         return cell
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        if indexPath.row == 0 {
+            return 200
+        } else {
+            return 50
+        }
     }
 }
 
