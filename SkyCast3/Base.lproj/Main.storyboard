@@ -553,6 +553,9 @@
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="Locations" image="location.fill" catalog="system" id="JeA-Jp-IBB"/>
+                    <connections>
+                        <outlet property="searchBar" destination="Rln-W1-cnZ" id="jzZ-2m-VB0"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="XEF-MO-6ok" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>

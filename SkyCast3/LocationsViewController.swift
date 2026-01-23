@@ -7,12 +7,36 @@
 
 import UIKit
 
-class LocationsViewController: UIViewController {
+class LocationsViewController: UIViewController, UISearchBarDelegate {
+
+    @IBOutlet weak var searchBar: UISearchBar!
+    private let typedTextLabel = UILabel()
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Do any additional setup after loading the view.
+        configureTypedTextLabel()
+        searchBar.delegate = self
+    }
+
+    private func configureTypedTextLabel() {
+        typedTextLabel.translatesAutoresizingMaskIntoConstraints = false
+        typedTextLabel.textAlignment = .center
+        typedTextLabel.textColor = .secondaryLabel
+        typedTextLabel.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+        typedTextLabel.text = ""
+
+        view.addSubview(typedTextLabel)
+
+        NSLayoutConstraint.activate([
+            typedTextLabel.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 12),
+            typedTextLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 21),
+            typedTextLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -21)
+        ])
+    }
+
+    func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        typedTextLabel.text = searchText
     }
     
 
