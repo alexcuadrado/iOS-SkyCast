@@ -19,8 +19,8 @@ struct WeatherMapper {
 
     static func makeHourly(from timeseries: [MetNoTimeSeries], now: Date, limit: Int) -> [HourlyItem] {
         let formatter = DateFormatter()
-        formatter.locale = Locale.current
-        formatter.dateFormat = "HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "h a"
 
         return timeseries
             .filter { $0.time >= now }
