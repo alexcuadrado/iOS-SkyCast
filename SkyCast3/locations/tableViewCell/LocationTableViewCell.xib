@@ -49,9 +49,6 @@
                             <constraint firstAttribute="height" constant="28" id="Z3t-8R-7K1"/>
                         </constraints>
                         <state key="normal" image="trash" catalog="system"/>
-                        <connections>
-                            <action selector="deleteButtonTapped:" destination="KGk-i7-Jjw" eventType="touchUpInside" id="37o-VV-81G"/>
-                        </connections>
                     </button>
                 </subviews>
                 <color key="backgroundColor" systemColor="systemGray6Color"/>
@@ -75,7 +72,6 @@
             <connections>
                 <outlet property="cityLabel" destination="W9A-1q-u2p" id="f3U-o8-nG9"/>
                 <outlet property="countryLabel" destination="r64-4J-Znh" id="n8C-kh-lY8"/>
-                <outlet property="deleteButton" destination="m2M-0M-F5R" id="EhZ-TI-1Rz"/>
                 <outlet property="temperatureLabel" destination="6RU-uI-1qT" id="uTe-sG-fn5"/>
                 <outlet property="weatherIconImageView" destination="scG-7W-FwP" id="9jE-1I-2o4"/>
             </connections>

@@ -13,19 +13,12 @@ class LocationTableViewCell: UITableViewCell {
     @IBOutlet weak var cityLabel: UILabel!
     @IBOutlet weak var countryLabel: UILabel!
     @IBOutlet weak var temperatureLabel: UILabel!
-    @IBOutlet weak var deleteButton: UIButton!
-
-    var onDelete: (() -> Void)?
 
     func configure(city: String, country: String?, temperature: String, iconSystemName: String) {
         cityLabel.text = city
         countryLabel.text = country ?? "Unknown"
         temperatureLabel.text = temperature
         weatherIconImageView.image = UIImage(systemName: iconSystemName)
-    }
-
-    @IBAction private func deleteButtonTapped(_ sender: UIButton) {
-        onDelete?()
     }
 
     override func awakeFromNib() {
