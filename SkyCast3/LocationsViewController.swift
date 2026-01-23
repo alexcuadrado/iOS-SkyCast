@@ -7,16 +7,36 @@
 
 import UIKit
 
-class LocationsViewController: UIViewController, UISearchBarDelegate {
+class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
+    private let suggestionsTableView = UITableView()
+    private var suggestions: [GeoSearchResult] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         searchBar.delegate = self
+        configureSuggestionsTableView()
+    }
+
+    private func configureSuggestionsTableView() {
+        suggestionsTableView.translatesAutoresizingMaskIntoConstraints = false
+        suggestionsTableView.dataSource = self
+        suggestionsTableView.delegate = self
+        suggestionsTableView.tableFooterView = UIView()
+        suggestionsTableView.isHidden = true
+
+        view.addSubview(suggestionsTableView)
+
+        NSLayoutConstraint.activate([
+            suggestionsTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 8),
+            suggestionsTableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 21),
+            suggestionsTableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -21),
+            suggestionsTableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+        ])
     }
 
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
@@ -24,7 +44,12 @@ class LocationsViewController: UIViewController, UISearchBarDelegate {
         currentSearchTask?.cancel()
 
         let trimmedText = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmedText.isEmpty else { return }
+        guard !trimmedText.isEmpty else {
+            suggestions = []
+            suggestionsTableView.isHidden = true
+            suggestionsTableView.reloadData()
+            return
+        }
 
         debounceTimer = Timer.scheduledTimer(withTimeInterval: 0.4, repeats: false) { [weak self] _ in
             self?.fetchCitySuggestions(for: trimmedText)
@@ -49,8 +74,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate {
             do {
                 let response = try JSONDecoder().decode(GeoSearchResponse.self, from: data)
                 let results = response.results ?? []
-                let suggestions = results.map { "\($0.name) (\($0.latitude), \($0.longitude))" }
-                print("City suggestions for '\(text)': \(suggestions)")
+                DispatchQueue.main.async { [weak self] in
+                    self?.suggestions = results
+                    self?.suggestionsTableView.isHidden = results.isEmpty
+                    self?.suggestionsTableView.reloadData()
+                }
             } catch {
                 print("City search failed: \(error.localizedDescription)")
             }
@@ -67,6 +95,36 @@ class LocationsViewController: UIViewController, UISearchBarDelegate {
         let name: String
         let latitude: Double
         let longitude: Double
+        let country: String
+    }
+
+    // MARK: - UITableViewDataSource
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        suggestions.count
+    }
+
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(withIdentifier: "SuggestionCell")
+            ?? UITableViewCell(style: .subtitle, reuseIdentifier: "SuggestionCell")
+
+        let item = suggestions[indexPath.row]
+        cell.textLabel?.text = item.name
+        cell.detailTextLabel?.text = item.country
+        cell.selectionStyle = .none
+        return cell
+    }
+
+    // MARK: - UITableViewDelegate
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        let item = suggestions[indexPath.row]
+        searchBar.text = item.name
+        suggestions = []
+        suggestionsTableView.isHidden = true
+        suggestionsTableView.reloadData()
+        view.endEditing(true)
+        print("Selected city: \(item.name), \(item.country) [\(item.latitude), \(item.longitude)]")
     }
 
     /*
