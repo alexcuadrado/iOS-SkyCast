@@ -72,7 +72,7 @@ class LogInViewController: UIViewController {
         let access = SecAccessControlCreateWithFlags(
             nil,
             kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
-            .userPresence,
+            .biometryCurrentSet,
             nil
         )
 

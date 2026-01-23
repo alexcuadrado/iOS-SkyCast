@@ -97,7 +97,8 @@ class ViewController: UIViewController {
             kSecMatchLimit as String: kSecMatchLimitOne,   // Dame el primero que encuentres
             kSecReturnAttributes as String: true,          // Necesito el Email (Account)
             kSecReturnData as String: true,                // Necesito la Password
-            kSecUseAuthenticationContext as String: context
+            kSecUseAuthenticationContext as String: context,
+            kSecUseOperationPrompt as String: "Accede con Face ID"
         ]
         
         var item: CFTypeRef?
