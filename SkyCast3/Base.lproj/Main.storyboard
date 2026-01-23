@@ -554,6 +554,10 @@
                                     <outlet property="delegate" destination="TGe-Ky-gS1" id="1kc-NH-hc9"/>
                                 </connections>
                             </searchBar>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="hMt-dz-ova">
+                                <rect key="frame" x="0.0" y="261" width="402" height="496"/>
+                                <color key="backgroundColor" systemColor="systemGray6Color"/>
+                            </tableView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="AC9-56-igD"/>
                         <color key="backgroundColor" systemColor="systemGray6Color"/>
@@ -561,11 +565,15 @@
                             <constraint firstItem="Rln-W1-cnZ" firstAttribute="top" secondItem="Ixd-DI-hIb" secondAttribute="bottom" constant="20" id="0ma-pr-oQa"/>
                             <constraint firstItem="Ixd-DI-hIb" firstAttribute="top" secondItem="AC9-56-igD" secondAttribute="top" id="292-HF-Vm0"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="trailing" secondItem="AC9-56-igD" secondAttribute="trailing" id="2sA-9H-vhy"/>
-                            <constraint firstItem="sj3-o5-iRI" firstAttribute="height" constant="0.0" id="3f0-2Y-h6u"/>
+                            <constraint firstItem="sj3-o5-iRI" firstAttribute="height" id="3f0-2Y-h6u"/>
+                            <constraint firstItem="hMt-dz-ova" firstAttribute="top" secondItem="sj3-o5-iRI" secondAttribute="bottom" constant="16" id="6M4-k3-Tpd"/>
                             <constraint firstItem="Ixd-DI-hIb" firstAttribute="centerX" secondItem="AC9-56-igD" secondAttribute="centerX" id="7TX-2i-4se"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="leading" secondItem="AC9-56-igD" secondAttribute="leading" id="HyM-1G-HmP"/>
+                            <constraint firstItem="hMt-dz-ova" firstAttribute="trailing" secondItem="AC9-56-igD" secondAttribute="trailing" id="JCa-po-4Om"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="top" secondItem="Rln-W1-cnZ" secondAttribute="bottom" constant="16" id="Obn-e6-Vig"/>
+                            <constraint firstItem="hMt-dz-ova" firstAttribute="leading" secondItem="AC9-56-igD" secondAttribute="leading" id="Pr7-6B-Asc"/>
                             <constraint firstItem="Rln-W1-cnZ" firstAttribute="leading" secondItem="AC9-56-igD" secondAttribute="leading" constant="21" id="QhS-nt-tLw"/>
+                            <constraint firstItem="AC9-56-igD" firstAttribute="bottom" secondItem="hMt-dz-ova" secondAttribute="bottom" id="X3T-Gm-gRe"/>
                             <constraint firstItem="AC9-56-igD" firstAttribute="trailing" secondItem="Rln-W1-cnZ" secondAttribute="trailing" constant="21" id="n3w-3Y-ntJ"/>
                         </constraints>
                     </view>
