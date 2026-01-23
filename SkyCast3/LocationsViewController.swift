@@ -67,6 +67,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             do {
                 let response = try JSONDecoder().decode(GeoSearchResponse.self, from: data)
                 let results = response.results ?? []
+                print(Date(timeIntervalSinceNow: 0.1), "City search found \(results.count) results")
                 
                 DispatchQueue.main.async { [weak self] in
                     self?.suggestions = results
@@ -92,7 +93,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let name: String
         let latitude: Double
         let longitude: Double
-        let country: String
+        let country: String?
     }
 
     // MARK: - UITableViewDataSource
@@ -107,7 +108,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 
         let item = suggestions[indexPath.row]
         cell.textLabel?.text = item.name
-        cell.detailTextLabel?.text = item.country
+        // Valor por defecto si no hay país
+        cell.detailTextLabel?.text = item.country ?? "Unknown"
         cell.selectionStyle = .none
         return cell
     }
@@ -122,7 +124,10 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         suggestionsTableView.reloadData()
         updateSuggestionsHeight()
         view.endEditing(true)
-        print("Selected city: \(item.name), \(item.country) [\(item.latitude), \(item.longitude)]")
+        
+        // Manejo seguro del opcional
+        let countryName = item.country ?? "Unknown"
+        print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
     }
 
     private func updateSuggestionsHeight() {
