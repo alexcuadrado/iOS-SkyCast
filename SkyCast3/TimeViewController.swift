@@ -51,7 +51,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "WeeklyForecastCell")
 
-        defaultLocationTitle = locationButton.currentTitle
+        defaultLocationTitle = locationButton.configuration?.title ?? locationButton.currentTitle ?? "Barcelona"
         configureLocation()
     }
 
@@ -87,12 +87,22 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
                 self.currentItem = current
                 self.hourlyItems = hourly
                 self.weeklyItems = daily
-                let buttonTitle = isCurrentLocation ? "Current location" : (self.defaultLocationTitle ?? "")
-                self.locationButton.setTitle(buttonTitle, for: .normal)
+                let buttonTitle = isCurrentLocation ? "Current location" : (self.defaultLocationTitle ?? "Barcelona")
+                self.updateLocationButtonTitle(buttonTitle)
                 self.tableView.reloadData()
             }
         } catch {
             print("Weather fetch error: \(error)")
+        }
+    }
+
+    private func updateLocationButtonTitle(_ title: String) {
+        if #available(iOS 15.0, *) {
+            var config = locationButton.configuration
+            config?.title = title
+            locationButton.configuration = config
+        } else {
+            locationButton.setTitle(title, for: .normal)
         }
     }
 }
