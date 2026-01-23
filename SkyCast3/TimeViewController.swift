@@ -45,15 +45,19 @@ class TimeViewController: UIViewController {
 
 extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
 
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 2
+    }
+
     func tableView(_ tableView: UITableView,
                    numberOfRowsInSection section: Int) -> Int {
-        return 2
+        return 1
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 
-        if indexPath.row == 0 {
-            // --- ROW 0: Current Time ---
+        if indexPath.section == 0 {
+            // --- SECTION 0: Current Time ---
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: "CustomCell",
                 for: indexPath
@@ -68,7 +72,7 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
             return cell
 
         } else {
-            // --- ROW 1: Hourly ---
+            // --- SECTION 1: Hourly ---
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: "HourlyTableCell",
                 for: indexPath
@@ -81,7 +85,7 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if indexPath.row == 0 {
+        if indexPath.section == 0 {
             return 200
         } else {
             return 200
