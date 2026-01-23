@@ -18,13 +18,13 @@
                 <autoresizingMask key="autoresizingMask"/>
                 <subviews>
                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Hourly" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="H9R-dF-BX7">
-                        <rect key="frame" x="24" y="32" width="63" height="24"/>
-                        <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                        <rect key="frame" x="16" y="32" width="56" height="21.666666666666671"/>
+                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="18"/>
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
                     <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" dataMode="none" translatesAutoresizingMaskIntoConstraints="NO" id="6nD-Ye-rk1">
-                        <rect key="frame" x="0.0" y="64" width="320" height="136"/>
+                        <rect key="frame" x="0.0" y="61.666666666666664" width="320" height="138.33333333333334"/>
                         <color key="backgroundColor" systemColor="systemGray6Color"/>
                         <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="OHP-vI-4Vz">
                             <size key="itemSize" width="128" height="128"/>
@@ -39,7 +39,7 @@
                     <constraint firstItem="6nD-Ye-rk1" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" id="MJW-iT-fRj"/>
                     <constraint firstAttribute="trailing" secondItem="6nD-Ye-rk1" secondAttribute="trailing" id="asf-4d-Uxt"/>
                     <constraint firstItem="6nD-Ye-rk1" firstAttribute="top" secondItem="H9R-dF-BX7" secondAttribute="bottom" constant="8" symbolic="YES" id="csH-pp-KLA"/>
-                    <constraint firstItem="H9R-dF-BX7" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="24" id="nqn-F1-KnZ"/>
+                    <constraint firstItem="H9R-dF-BX7" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="16" id="nqn-F1-KnZ"/>
                     <constraint firstAttribute="bottom" secondItem="6nD-Ye-rk1" secondAttribute="bottom" id="q8G-oz-Q6B"/>
                     <constraint firstItem="H9R-dF-BX7" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" constant="32" id="toF-jG-7eK"/>
                 </constraints>
@@ -53,7 +53,7 @@
     </objects>
     <resources>
         <systemColor name="systemGray6Color">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
