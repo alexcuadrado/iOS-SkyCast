@@ -6,8 +6,9 @@
 //
 
 import UIKit
+import CoreLocation
 
-class TimeViewController: UIViewController {
+class TimeViewController: UIViewController, CLLocationManagerDelegate {
     
 
     @IBOutlet weak var tableView: UITableView!
@@ -15,7 +16,9 @@ class TimeViewController: UIViewController {
     private let weatherService = MetNoWeatherService(
         userAgent: "SkyCast3/1.0"
     )
-    private let location = (lat: 41.3874, lon: 2.1686)
+    private let fallbackLocation = (lat: 41.3874, lon: 2.1686)
+    private let locationManager = CLLocationManager()
+    private var isLoadingWeather = false
 
     private var currentItem: CurrentWeatherItem?
     private var hourlyItems: [HourlyItem] = []
@@ -46,12 +49,32 @@ class TimeViewController: UIViewController {
         tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "WeeklyForecastCell")
 
-        Task { await loadWeather() }
+        configureLocation()
     }
 
-    private func loadWeather() async {
+    private func configureLocation() {
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        locationManager.requestWhenInUseAuthorization()
+
+        switch locationManager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            locationManager.startUpdatingLocation()
+        case .denied, .restricted:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+        case .notDetermined:
+            break
+        @unknown default:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+        }
+    }
+
+    private func loadWeather(lat: Double, lon: Double) async {
+        guard !isLoadingWeather else { return }
+        isLoadingWeather = true
+        defer { isLoadingWeather = false }
         do {
-            let response = try await weatherService.fetchWeather(lat: location.lat, lon: location.lon)
+            let response = try await weatherService.fetchWeather(lat: lat, lon: lon)
             let now = Date()
             guard let currentSeries = response.properties.timeseries.first else { return }
             let current = WeatherMapper.makeCurrent(from: currentSeries)
@@ -66,6 +89,34 @@ class TimeViewController: UIViewController {
         } catch {
             print("Weather fetch error: \(error)")
         }
+    }
+}
+
+// MARK: - CLLocationManagerDelegate
+
+extension TimeViewController {
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+        case .notDetermined:
+            break
+        @unknown default:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        manager.stopUpdatingLocation()
+        Task { await loadWeather(lat: location.coordinate.latitude, lon: location.coordinate.longitude) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        print("Location error: \(error.localizedDescription)")
+        Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
     }
 }
 
