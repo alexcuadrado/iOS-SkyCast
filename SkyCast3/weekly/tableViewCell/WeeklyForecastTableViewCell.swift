@@ -26,12 +26,6 @@ class WeeklyForecastTableViewCell: UITableViewCell {
         selectionStyle = .none
         setupView()
     }
-
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        conditionImageView.cancelRemoteImageLoad()
-        conditionImageView.image = nil
-    }
     
     override func layoutSubviews() {
         super.layoutSubviews()
@@ -41,7 +35,7 @@ class WeeklyForecastTableViewCell: UITableViewCell {
     
     func configure(with item: DailyForecastItem, overallRange: ClosedRange<Double>) {
         dayLabel.text = item.day
-        conditionImageView.setRemoteImage(from: item.iconURL)
+        conditionImageView.image = UIImage(systemName: item.systemIconName)
         minTempLabel.text = "\(Int(item.minTemperature))º"
         maxTempLabel.text = "\(Int(item.maxTemperature))º"
         updateNormalizedRange(for: item, within: overallRange)
@@ -49,7 +43,7 @@ class WeeklyForecastTableViewCell: UITableViewCell {
     
     private func setupView() {
         cardContainerView.backgroundColor = UIColor.secondarySystemBackground
-        conditionImageView.contentMode = .scaleAspectFit
+        conditionImageView.tintColor = UIColor.label
         rangeFillView.backgroundColor = UIColor.systemBlue
         rangeTrackView.layer.cornerRadius = 4
         rangeTrackView.layer.masksToBounds = true
@@ -96,5 +90,5 @@ struct DailyForecastItem {
     let day: String
     let minTemperature: Double
     let maxTemperature: Double
-    let iconURL: URL?
+    let systemIconName: String
 }

@@ -96,7 +96,7 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
                 cell.configure(
                     title: item.temperatureText,
                     subtitle: item.conditionText,
-                    iconURL: item.iconURL
+                    image: UIImage(systemName: item.systemIconName)
                 )
             }
             return cell

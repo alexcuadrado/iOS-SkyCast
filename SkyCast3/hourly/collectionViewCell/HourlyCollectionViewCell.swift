@@ -16,13 +16,7 @@ class HourlyCollectionViewCell: UICollectionViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
         setupCardStyle()
-        conditionImageView.contentMode = .scaleAspectFit
-    }
-
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        conditionImageView.cancelRemoteImageLoad()
-        conditionImageView.image = nil
+        conditionImageView.tintColor = UIColor.label
     }
 
     override func layoutSubviews() {
@@ -31,10 +25,10 @@ class HourlyCollectionViewCell: UICollectionViewCell {
                                         cornerRadius: contentView.layer.cornerRadius).cgPath
     }
 
-    func configure(hour: String, temperature: String, iconURL: URL?) {
+    func configure(hour: String, temperature: String, iconName: String) {
         hourLabel.text = hour
         temperatureLabel.text = temperature
-        conditionImageView.setRemoteImage(from: iconURL)
+        conditionImageView.image = UIImage(systemName: iconName)
     }
 
     private func setupCardStyle() {
