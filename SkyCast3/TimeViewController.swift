@@ -11,42 +11,154 @@ class TimeViewController: UIViewController {
     
 
     @IBOutlet weak var tableView: UITableView!
-    
-    let data = [
-        ("Título 1", "Subtítulo 1"),
-        ("Título 2", "Subtítulo 2"),
-        ("Título 3", "Subtítulo 3")
-    ]
+
+    private let weatherService = MetNoWeatherService(
+        userAgent: "SkyCast3/1.0"
+    )
+    private let location = (lat: 41.3874, lon: 2.1686)
+
+    private var currentItem: CurrentWeatherItem?
+    private var hourlyItems: [HourlyItem] = []
+    private var weeklyItems: [DailyForecastItem] = []
+
+    private var weeklyTemperatureRange: ClosedRange<Double> {
+        let minValue = weeklyItems.map { $0.minTemperature }.min() ?? 0
+        let maxValue = weeklyItems.map { $0.maxTemperature }.max() ?? minValue + 1
+        return minValue...(maxValue > minValue ? maxValue : minValue + 1)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         tableView.delegate = self
         tableView.dataSource = self
+        tableView.separatorStyle = .none
+        if #available(iOS 15.0, *) {
+            tableView.sectionHeaderTopPadding = 0
+        }
+        
+        tableView.register(UINib(nibName: "CustomCurrentTimeTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "CustomCell")
+                           
+        tableView.register(UINib(nibName: "HourlyTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "HourlyTableCell")
+
+        tableView.register(UINib(nibName: "WeeklyForecastTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "WeeklyForecastCell")
+
+        Task { await loadWeather() }
+    }
+
+    private func loadWeather() async {
+        do {
+            let response = try await weatherService.fetchWeather(lat: location.lat, lon: location.lon)
+            let now = Date()
+            guard let currentSeries = response.properties.timeseries.first else { return }
+            let current = WeatherMapper.makeCurrent(from: currentSeries)
+            let hourly = WeatherMapper.makeHourly(from: response.properties.timeseries, now: now, limit: 10)
+            let daily = WeatherMapper.makeDaily(from: response.properties.timeseries)
+            await MainActor.run {
+                self.currentItem = current
+                self.hourlyItems = hourly
+                self.weeklyItems = daily
+                self.tableView.reloadData()
+            }
+        } catch {
+            print("Weather fetch error: \(error)")
+        }
     }
 }
 
 extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
 
-    func tableView(_ tableView: UITableView,
-                   numberOfRowsInSection section: Int) -> Int {
-        return data.count
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 3
     }
 
     func tableView(_ tableView: UITableView,
-                   cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+                   numberOfRowsInSection section: Int) -> Int {
+        if section < 2 {
+            return 1
+        }
+        return weeklyItems.count
+    }
 
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: "CustomCell",
-            for: indexPath
-        ) as! CustomCurrentTimeTableViewCell
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 
-        let item = data[indexPath.row]
-        cell.configure(title: item.0,
-                       subtitle: item.1,
-                       image: UIImage(systemName: "star"))
+        if indexPath.section == 0 {
+            // --- SECTION 0: Current Time ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "CustomCell",
+                for: indexPath
+            ) as! CustomCurrentTimeTableViewCell
 
-        return cell
+            if let item = currentItem {
+                cell.configure(
+                    title: item.temperatureText,
+                    subtitle: item.conditionText,
+                    image: UIImage(systemName: item.systemIconName)
+                )
+            }
+            return cell
+
+        } else if indexPath.section == 1 {
+            // --- SECTION 1: Hourly ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "HourlyTableCell",
+                for: indexPath
+            ) as! HourlyTableViewCell
+            
+            cell.configure(with: hourlyItems)
+            
+            return cell
+        } else {
+            // --- SECTION 2: 7-Day Forecast ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "WeeklyForecastCell",
+                for: indexPath
+            ) as! WeeklyForecastTableViewCell
+
+            let item = weeklyItems[indexPath.row]
+            cell.configure(with: item, overallRange: weeklyTemperatureRange)
+
+            return cell
+        }
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        switch indexPath.section {
+        case 0:
+            return 200
+        case 1:
+            return 200
+        default:
+            return 108
+        }
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return section == 2 ? 44 : CGFloat.leastNormalMagnitude
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard section == 2 else { return nil }
+        let headerView = UIView()
+        headerView.backgroundColor = .clear
+
+        let titleLabel = UILabel()
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.text = "7-Day Forecast"
+        titleLabel.font = UIFont.preferredFont(forTextStyle: .headline)
+        titleLabel.textColor = UIColor.label
+
+        headerView.addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: headerView.leadingAnchor, constant: 16),
+            titleLabel.bottomAnchor.constraint(equalTo: headerView.bottomAnchor, constant: -8)
+        ])
+
+        return headerView
     }
 }
 
