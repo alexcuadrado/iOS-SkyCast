@@ -23,6 +23,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     private var currentItem: CurrentWeatherItem?
     private var hourlyItems: [HourlyItem] = []
     private var weeklyItems: [DailyForecastItem] = []
+    private var locationDisplayText: String?
 
     private var weeklyTemperatureRange: ClosedRange<Double> {
         let minValue = weeklyItems.map { $0.minTemperature }.min() ?? 0
@@ -61,15 +62,15 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         case .authorizedAlways, .authorizedWhenInUse:
             locationManager.startUpdatingLocation()
         case .denied, .restricted:
-            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
         case .notDetermined:
             break
         @unknown default:
-            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
         }
     }
 
-    private func loadWeather(lat: Double, lon: Double) async {
+    private func loadWeather(lat: Double, lon: Double, isCurrentLocation: Bool) async {
         guard !isLoadingWeather else { return }
         isLoadingWeather = true
         defer { isLoadingWeather = false }
@@ -84,6 +85,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
                 self.currentItem = current
                 self.hourlyItems = hourly
                 self.weeklyItems = daily
+                self.locationDisplayText = isCurrentLocation ? "Current location" : nil
                 self.tableView.reloadData()
             }
         } catch {
@@ -100,23 +102,23 @@ extension TimeViewController {
         case .authorizedAlways, .authorizedWhenInUse:
             manager.startUpdatingLocation()
         case .denied, .restricted:
-            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
         case .notDetermined:
             break
         @unknown default:
-            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
         }
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         manager.stopUpdatingLocation()
-        Task { await loadWeather(lat: location.coordinate.latitude, lon: location.coordinate.longitude) }
+        Task { await loadWeather(lat: location.coordinate.latitude, lon: location.coordinate.longitude, isCurrentLocation: true) }
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         print("Location error: \(error.localizedDescription)")
-        Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon) }
+        Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
     }
 }
 
@@ -144,9 +146,15 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
             ) as! CustomCurrentTimeTableViewCell
 
             if let item = currentItem {
+                let subtitleText: String
+                if let locationText = locationDisplayText {
+                    subtitleText = "\(locationText) • \(item.conditionText)"
+                } else {
+                    subtitleText = item.conditionText
+                }
                 cell.configure(
                     title: item.temperatureText,
-                    subtitle: item.conditionText,
+                    subtitle: subtitleText,
                     image: UIImage(systemName: item.systemIconName)
                 )
             }
