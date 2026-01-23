@@ -9,16 +9,22 @@ import UIKit
 
 class HourlyCollectionViewCell: UICollectionViewCell {
 
-    @IBOutlet weak var titleLabel: UILabel!
+    @IBOutlet weak var hourLabel: UILabel!
+    @IBOutlet weak var temperatureLabel: UILabel!
+    @IBOutlet weak var conditionImageView: UIImageView!
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        // Initialization code
+        contentView.layer.cornerRadius = 16
+        contentView.layer.masksToBounds = true
+        contentView.backgroundColor = UIColor.systemGray6
+        conditionImageView.tintColor = UIColor.label
     }
 
-    func configure(hour: String, temperature: String, _ iconName: String) {
-        // Simple text composition; extend with icon or extra labels if needed.
-        titleLabel.text = "\(hour)  ·  \(temperature)"
+    func configure(hour: String, temperature: String, iconName: String) {
+        hourLabel.text = hour
+        temperatureLabel.text = temperature
+        conditionImageView.image = UIImage(systemName: iconName)
     }
 
 }

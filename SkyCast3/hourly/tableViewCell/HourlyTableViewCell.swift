@@ -24,9 +24,9 @@ class HourlyTableViewCell: UITableViewCell {
 
         if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
             layout.scrollDirection = .horizontal
-            layout.minimumLineSpacing = 12
-            layout.sectionInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-            layout.itemSize = CGSize(width: 72, height: 90)
+            layout.minimumLineSpacing = 16
+            layout.sectionInset = UIEdgeInsets(top: 4, left: 16, bottom: 4, right: 16)
+            layout.itemSize = CGSize(width: 90, height: 140)
         }
 
         collectionView.showsHorizontalScrollIndicator = false
