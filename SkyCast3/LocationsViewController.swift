@@ -19,6 +19,13 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var currentSearchTask: URLSessionDataTask?
     
     private var suggestions: [GeoSearchResult] = []
+    private var savedLocations: [SavedLocation] = [
+        SavedLocation(city: "Madrid", country: "Spain", temperature: "24°", iconSystemName: "sun.max"),
+        SavedLocation(city: "Barcelona", country: "Spain", temperature: "21°", iconSystemName: "cloud.sun"),
+        SavedLocation(city: "London", country: "United Kingdom", temperature: "12°", iconSystemName: "cloud.drizzle"),
+        SavedLocation(city: "Paris", country: "France", temperature: "16°", iconSystemName: "cloud"),
+        SavedLocation(city: "Berlin", country: "Germany", temperature: "10°", iconSystemName: "cloud.rain")
+    ]
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -26,6 +33,13 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         searchBar.delegate = self
         suggestionsTableView.tableFooterView = UIView()
         suggestionsTableView.isHidden = true
+        suggestionsTableView.dataSource = self
+        suggestionsTableView.delegate = self
+
+        savedLocationsTableView.dataSource = self
+        savedLocationsTableView.delegate = self
+        savedLocationsTableView.tableFooterView = UIView()
+        savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
     }
 
     override func viewDidLayoutSubviews() {
@@ -98,20 +112,41 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let country: String?
     }
 
+    private struct SavedLocation {
+        let city: String
+        let country: String
+        let temperature: String
+        let iconSystemName: String
+    }
+
     // MARK: - UITableViewDataSource
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        suggestions.count
+        if tableView == suggestionsTableView {
+            return suggestions.count
+        }
+        return savedLocations.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "SuggestionCell")
-            ?? UITableViewCell(style: .subtitle, reuseIdentifier: "SuggestionCell")
+        if tableView == suggestionsTableView {
+            let cell = tableView.dequeueReusableCell(withIdentifier: "SuggestionCell")
+                ?? UITableViewCell(style: .subtitle, reuseIdentifier: "SuggestionCell")
 
-        let item = suggestions[indexPath.row]
-        cell.textLabel?.text = item.name
-        // Valor por defecto si no hay país
-        cell.detailTextLabel?.text = item.country ?? "Unknown"
+            let item = suggestions[indexPath.row]
+            cell.textLabel?.text = item.name
+            // Valor por defecto si no hay país
+            cell.detailTextLabel?.text = item.country ?? "Unknown"
+            cell.selectionStyle = .none
+            return cell
+        }
+
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: "LocationTableCell", for: indexPath) as? LocationTableViewCell else {
+            return UITableViewCell()
+        }
+
+        let item = savedLocations[indexPath.row]
+        cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
         cell.selectionStyle = .none
         return cell
     }
@@ -119,6 +154,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     // MARK: - UITableViewDelegate
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard tableView == suggestionsTableView else { return }
+
         let item = suggestions[indexPath.row]
         searchBar.text = item.name
         suggestions = []
@@ -126,7 +163,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         suggestionsTableView.reloadData()
         updateSuggestionsHeight()
         view.endEditing(true)
-        
+
         // Manejo seguro del opcional
         let countryName = item.country ?? "Unknown"
         print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
