@@ -64,8 +64,12 @@ class LogInViewController: UIViewController {
             } else {
                 // Éxito
                 do {
-                    try self?.addToKeyChain(email: email, password: password)
-                    self?.showAlertWithNavigation(title: "Keychain key created", message: "Your credentials have been saved on keychain for future FaceID accesses", destinationIdentifer: "tabBarController")
+                    let created = try self?.addToKeyChain(email: email, password: password) ?? false
+                    if created {
+                        self?.showAlertWithNavigation(title: "Keychain key created", message: "Your credentials have been saved on keychain for future FaceID accesses", destinationIdentifer: "tabBarController")
+                    } else {
+                        self?.switchScreen(identificador: "tabBarController")
+                    }
                 } catch {
                     print("No se pudo guardar: \(error)")
                     if case KeychainError.unhandledError(let status) = error {
@@ -81,7 +85,7 @@ class LogInViewController: UIViewController {
         
     }
     
-    func addToKeyChain(email: String, password: String) throws {
+    func addToKeyChain(email: String, password: String) throws -> Bool {
         guard let passwordData = password.data(using: .utf8) else {
             throw KeychainError.unexpectedPasswordData
         }
@@ -117,9 +121,11 @@ class LogInViewController: UIViewController {
             guard retryStatus == errSecSuccess else {
                 throw KeychainError.unhandledError(status: retryStatus)
             }
+            return false
         } else if status != errSecSuccess {
             throw KeychainError.unhandledError(status: status)
         }
+        return true
     }
 
     func updateKeyChainItem(email: String, password: String) throws {
