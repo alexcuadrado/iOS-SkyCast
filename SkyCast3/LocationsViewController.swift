@@ -22,6 +22,12 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         super.viewDidLoad()
 
         searchBar.delegate = self
+        suggestionsTableView.dataSource = self
+        suggestionsTableView.delegate = self
+        suggestionsTableView.register(
+            UINib(nibName: "LocationTableViewCell", bundle: nil),
+            forCellReuseIdentifier: "LocationTableCell"
+        )
         suggestionsTableView.tableFooterView = UIView()
         suggestionsTableView.isHidden = true
     }
@@ -103,8 +109,10 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "SuggestionCell")
-            ?? UITableViewCell(style: .subtitle, reuseIdentifier: "SuggestionCell")
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: "LocationTableCell",
+            for: indexPath
+        ) as? LocationTableViewCell ?? UITableViewCell(style: .subtitle, reuseIdentifier: "LocationTableCell")
 
         let item = suggestions[indexPath.row]
         cell.textLabel?.text = item.name
