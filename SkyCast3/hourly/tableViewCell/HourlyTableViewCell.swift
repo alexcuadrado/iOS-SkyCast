@@ -22,13 +22,6 @@ class HourlyTableViewCell: UITableViewCell {
         collectionView.register(UINib(nibName: "HourlyCollectionViewCell", bundle: nil),
                                 forCellWithReuseIdentifier: "HourlyViewCell")
 
-        if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-            layout.scrollDirection = .horizontal
-            layout.minimumLineSpacing = 16
-            layout.sectionInset = UIEdgeInsets(top: 4, left: 16, bottom: 4, right: 16)
-            layout.itemSize = CGSize(width: 90, height: 140)
-        }
-
         collectionView.showsHorizontalScrollIndicator = false
     }
 
