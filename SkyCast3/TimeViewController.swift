@@ -100,6 +100,15 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         if #available(iOS 15.0, *) {
             var config = locationButton.configuration
             config?.title = title
+            if config?.titleTextAttributesTransformer == nil {
+                config?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                    var updated = attributes
+                    if updated[.font] == nil {
+                        updated[.font] = UIFont.boldSystemFont(ofSize: 18)
+                    }
+                    return updated
+                }
+            }
             locationButton.configuration = config
         } else {
             locationButton.setTitle(title, for: .normal)
