@@ -12,8 +12,10 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var suggestionsTableView: UITableView!
     @IBOutlet weak var suggestionsHeightConstraint: NSLayoutConstraint!
+    
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
+    
     private var suggestions: [GeoSearchResult] = []
 
     override func viewDidLoad() {
@@ -65,6 +67,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             do {
                 let response = try JSONDecoder().decode(GeoSearchResponse.self, from: data)
                 let results = response.results ?? []
+                
                 DispatchQueue.main.async { [weak self] in
                     self?.suggestions = results
                     self?.suggestionsTableView.isHidden = results.isEmpty
@@ -79,11 +82,13 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         currentSearchTask?.resume()
     }
     
-    private struct GeoSearchResponse: Decodable {
+    // MARK: - Models (Non-isolated)
+    
+    nonisolated private struct GeoSearchResponse: Decodable, Sendable {
         let results: [GeoSearchResult]?
     }
 
-    private struct GeoSearchResult: Decodable {
+    nonisolated private struct GeoSearchResult: Decodable, Sendable {
         let name: String
         let latitude: Double
         let longitude: Double
@@ -132,15 +137,5 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         suggestionsHeightConstraint.constant = min(contentHeight, availableHeight)
         view.layoutIfNeeded()
     }
-
-    /*
-    // MARK: - Navigation
-
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destination.
-        // Pass the selected object to the new view controller.
-    }
-    */
 
 }
