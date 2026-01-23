@@ -13,6 +13,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     @IBOutlet weak var suggestionsTableView: UITableView!
     @IBOutlet weak var suggestionsHeightConstraint: NSLayoutConstraint!
     
+    @IBOutlet weak var savedLocationsTableView: UITableView!
+    
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     
