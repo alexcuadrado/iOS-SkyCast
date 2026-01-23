@@ -68,7 +68,12 @@ class LogInViewController: UIViewController {
                     self?.showAlertWithNavigation(title: "Keychain key created", message: "Your credentials have been saved on keychain for future FaceID accesses", destinationIdentifer: "tabBarController")
                 } catch {
                     print("No se pudo guardar: \(error)")
-                    self?.showAlert(title: "Keychain error", message: "Couldn't save your credentials in the keychain")
+                    if case KeychainError.unhandledError(let status) = error {
+                        let msg = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown OSStatus"
+                        self?.showAlert(title: "Keychain error", message: "\(msg) (\(status))")
+                    } else {
+                        self?.showAlert(title: "Keychain error", message: "Couldn't save your credentials in the keychain")
+                    }
                 }
             }
         }
@@ -82,12 +87,18 @@ class LogInViewController: UIViewController {
         }
 
         // 1. Creamos la restricción de Face ID
+        var accessError: Unmanaged<CFError>?
         let access = SecAccessControlCreateWithFlags(
             nil,
             kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly,
             .biometryCurrentSet,
-            nil
+            &accessError
         )
+        if access == nil {
+            let msg = (accessError?.takeRetainedValue().localizedDescription) ?? "Unknown access control error"
+            print("SecAccessControlCreateWithFlags error: \(msg)")
+            throw KeychainError.unhandledError(status: errSecParam)
+        }
 
         // 2. Añadimos 'kSecAttrAccessControl' al diccionario
         let query: [String: Any] = [
