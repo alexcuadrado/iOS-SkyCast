@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="0Iu-1H-MFN">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="NAD-qX-Uwj">
     <device id="retina6_3" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
@@ -12,7 +12,7 @@
         <!--View Controller-->
         <scene sceneID="tne-QT-ifu">
             <objects>
-                <viewController id="BYZ-38-t0r" customClass="ViewController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="WelcomVC" id="BYZ-38-t0r" customClass="ViewController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="8bC-Xf-vdC">
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -69,6 +69,9 @@
                                         <real key="value" value="20"/>
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <segue destination="LXe-Jc-wqC" kind="show" id="Mhl-l7-3tL"/>
+                                </connections>
                             </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Real-time alerts and precision  mapping for your location" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="9dX-r3-EhZ">
                                 <rect key="frame" x="16" y="426" width="320" height="40.666666666666686"/>
@@ -140,6 +143,9 @@
                                 <rect key="frame" x="245" y="770.66666666666663" width="84" height="34.333333333333371"/>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" title="Sign Up"/>
+                                <connections>
+                                    <segue destination="BKd-Ws-Fee" kind="show" id="6cp-tT-h72"/>
+                                </connections>
                             </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="6Tk-OE-BBY"/>
@@ -173,67 +179,16 @@
                             <constraint firstItem="9dX-r3-EhZ" firstAttribute="top" secondItem="d2j-Q8-lGL" secondAttribute="bottom" constant="8.3300000000000001" id="yod-zE-Htb"/>
                         </constraints>
                     </view>
+                    <navigationItem key="navigationItem" id="xQw-Aa-IoK"/>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="dkx-z0-nzr" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="45" y="124"/>
+            <point key="canvasLocation" x="1477.6119402985073" y="129.7482837528604"/>
         </scene>
-        <!--Time View Controller-->
-        <scene sceneID="9Hc-dt-Tfh">
-            <objects>
-                <viewController id="0Iu-1H-MFN" customClass="TimeViewController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="lN1-2U-BlD">
-                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="SAJ-7K-Xm2">
-                                <rect key="frame" x="0.0" y="183.66666666666669" width="402" height="622.33333333333326"/>
-                                <color key="backgroundColor" systemColor="systemGray6Color"/>
-                                <color key="separatorColor" systemColor="systemGray6Color"/>
-                                <color key="sectionIndexBackgroundColor" systemColor="systemGray6Color"/>
-                            </tableView>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="onL-c3-gWt">
-                                <rect key="frame" x="33.000000000000007" y="132" width="127.66666666666669" height="35.666666666666657"/>
-                                <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="plain" imagePlacement="trailing" title="Barcelona" imagePadding="4">
-                                    <imageReference key="image" image="arrow.down" catalog="system" symbolScale="small"/>
-                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="18"/>
-                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                </buttonConfiguration>
-                            </button>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="location.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="WxE-cz-1Jb">
-                                <rect key="frame" x="16" y="138" width="25" height="23.333333333333314"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" constant="25" id="i3f-f0-fkz"/>
-                                    <constraint firstAttribute="width" constant="25" id="q59-c4-xdq"/>
-                                </constraints>
-                            </imageView>
-                        </subviews>
-                        <viewLayoutGuide key="safeArea" id="e22-MN-k3h"/>
-                        <color key="backgroundColor" systemColor="systemGray6Color"/>
-                        <constraints>
-                            <constraint firstItem="WxE-cz-1Jb" firstAttribute="leading" secondItem="e22-MN-k3h" secondAttribute="leading" constant="16" id="0oO-ZJ-ZuC"/>
-                            <constraint firstItem="onL-c3-gWt" firstAttribute="top" secondItem="e22-MN-k3h" secondAttribute="top" constant="8" id="4bg-pn-jOp"/>
-                            <constraint firstItem="onL-c3-gWt" firstAttribute="leading" secondItem="WxE-cz-1Jb" secondAttribute="trailing" constant="-8" id="OfG-JT-jEi"/>
-                            <constraint firstItem="SAJ-7K-Xm2" firstAttribute="trailing" secondItem="e22-MN-k3h" secondAttribute="trailing" id="UYI-bV-xxf"/>
-                            <constraint firstItem="SAJ-7K-Xm2" firstAttribute="top" secondItem="onL-c3-gWt" secondAttribute="bottom" constant="16" id="rFQ-o5-5lu"/>
-                            <constraint firstItem="SAJ-7K-Xm2" firstAttribute="bottom" secondItem="e22-MN-k3h" secondAttribute="bottom" id="vHG-dI-2Tr"/>
-                            <constraint firstItem="SAJ-7K-Xm2" firstAttribute="leading" secondItem="e22-MN-k3h" secondAttribute="leading" id="w2q-dF-JX0"/>
-                            <constraint firstItem="WxE-cz-1Jb" firstAttribute="top" secondItem="e22-MN-k3h" secondAttribute="top" constant="13" id="xyS-hQ-Hnc"/>
-                        </constraints>
-                    </view>
-                    <connections>
-                        <outlet property="tableView" destination="SAJ-7K-Xm2" id="XLP-59-KCq"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="GMp-9m-ZlX" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="38.805970149253731" y="820.36613272311206"/>
-        </scene>
-        <!--View Controller-->
+        <!--Create Account Controller-->
         <scene sceneID="PTu-ms-B3P">
             <objects>
-                <viewController id="BKd-Ws-Fee" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="CreateAccVC" id="BKd-Ws-Fee" customClass="CreateAccountController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="ApD-9R-UiS">
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -313,6 +268,9 @@
                                         <real key="value" value="20"/>
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="signUpButton:" destination="BKd-Ws-Fee" eventType="touchUpInside" id="7gM-1d-eXU"/>
+                                </connections>
                             </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Password" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="P6w-C0-9Dm">
                                 <rect key="frame" x="31" y="477" width="83" height="26"/>
@@ -346,6 +304,9 @@
                                 <rect key="frame" x="236.66666666666666" y="770.66666666666663" width="70.333333333333343" height="34.333333333333371"/>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" title="Log In"/>
+                                <connections>
+                                    <action selector="logInButton:" destination="BKd-Ws-Fee" eventType="touchUpInside" id="u0d-AW-8Ao"/>
+                                </connections>
                             </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="jqn-ah-eds"/>
@@ -379,15 +340,21 @@
                             <constraint firstItem="Pu4-y6-NyQ" firstAttribute="centerY" secondItem="ApD-9R-UiS" secondAttribute="centerY" constant="-8" id="vYr-Gs-nCl"/>
                         </constraints>
                     </view>
+                    <navigationItem key="navigationItem" id="X1B-Mb-twy"/>
+                    <connections>
+                        <outlet property="emailTextField" destination="Pu4-y6-NyQ" id="jTI-ef-rnN"/>
+                        <outlet property="passwordTextField" destination="9cb-gh-arH" id="eeJ-go-rCO"/>
+                        <segue destination="LXe-Jc-wqC" kind="show" identifier="afterSignUp" id="XhM-XM-fK8"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="2X2-Pk-NGM" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1104.5801526717557" y="130.98591549295776"/>
+            <point key="canvasLocation" x="2773" y="581"/>
         </scene>
-        <!--View Controller-->
+        <!--Log In View Controller-->
         <scene sceneID="wPV-1Z-Ty0">
             <objects>
-                <viewController id="LXe-Jc-wqC" sceneMemberID="viewController">
+                <viewController storyboardIdentifier="LogInVC" id="LXe-Jc-wqC" customClass="LogInViewController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="crx-tW-bMZ">
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
@@ -467,6 +434,9 @@
                                         <real key="value" value="20"/>
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="logInButtonPressed:" destination="LXe-Jc-wqC" eventType="touchUpInside" id="Ogg-WV-594"/>
+                                </connections>
                             </button>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Password" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="8Ng-rB-MKN">
                                 <rect key="frame" x="31" y="477" width="83" height="26"/>
@@ -500,6 +470,10 @@
                                 <rect key="frame" x="245" y="770" width="84" height="35"/>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" title="Sign Up"/>
+                                <connections>
+                                    <action selector="signUpButton:" destination="LXe-Jc-wqC" eventType="touchUpInside" id="344-9X-IHj"/>
+                                    <action selector="signUpButton:" destination="118-xZ-R6j" eventType="touchUpInside" id="4Jx-FV-oBm"/>
+                                </connections>
                             </button>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="1Gp-ud-9ZS"/>
@@ -533,12 +507,151 @@
                             <constraint firstItem="5xl-rI-Ku6" firstAttribute="centerY" secondItem="crx-tW-bMZ" secondAttribute="centerY" constant="257.5" id="xb1-TJ-cL0"/>
                         </constraints>
                     </view>
+                    <navigationItem key="navigationItem" id="SKm-5t-eae"/>
+                    <connections>
+                        <outlet property="emailTextField" destination="CUm-Yn-ifi" id="sqk-zt-cSo"/>
+                        <outlet property="paswordTextField" destination="1k6-QD-6fV" id="DPR-vG-lQw"/>
+                    </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Uf3-2Q-sgA" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+                <exit id="118-xZ-R6j" userLabel="Exit" sceneMemberID="exit"/>
             </objects>
-            <point key="canvasLocation" x="1973" y="124"/>
+            <point key="canvasLocation" x="2773.1343283582087" y="-150.34324942791761"/>
+        </scene>
+        <!--Locations-->
+        <scene sceneID="GXm-bw-QdV">
+            <objects>
+                <viewController storyboardIdentifier="WeatherChoice" id="TGe-Ky-gS1" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="YML-vU-O7V">
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Saved Locations" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Ixd-DI-hIb">
+                                <rect key="frame" x="133" y="63" width="137.33333333333337" height="21"/>
+                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="17"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <searchBar contentMode="redraw" placeholder="Search for locations" translatesAutoresizingMaskIntoConstraints="NO" id="Rln-W1-cnZ">
+                                <rect key="frame" x="21" y="99" width="360" height="44"/>
+                                <textInputTraits key="textInputTraits"/>
+                                <connections>
+                                    <outlet property="delegate" destination="TGe-Ky-gS1" id="1kc-NH-hc9"/>
+                                </connections>
+                            </searchBar>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="AC9-56-igD"/>
+                        <constraints>
+                            <constraint firstItem="AC9-56-igD" firstAttribute="trailing" secondItem="Rln-W1-cnZ" secondAttribute="trailing" constant="21" id="51U-bc-pwn"/>
+                            <constraint firstItem="AC9-56-igD" firstAttribute="bottom" secondItem="Rln-W1-cnZ" secondAttribute="bottom" constant="614" id="Ifz-rl-2JZ"/>
+                            <constraint firstAttribute="trailing" secondItem="Ixd-DI-hIb" secondAttribute="trailing" constant="131.66999999999999" id="Tte-6A-wUH"/>
+                            <constraint firstItem="Ixd-DI-hIb" firstAttribute="top" secondItem="YML-vU-O7V" secondAttribute="top" constant="63" id="ZyF-qj-KiZ"/>
+                            <constraint firstItem="Rln-W1-cnZ" firstAttribute="leading" secondItem="AC9-56-igD" secondAttribute="leading" constant="21" id="e4F-Cj-q6e"/>
+                            <constraint firstItem="Rln-W1-cnZ" firstAttribute="top" secondItem="Ixd-DI-hIb" secondAttribute="bottom" constant="15" id="iav-r8-t4Z"/>
+                            <constraint firstItem="Ixd-DI-hIb" firstAttribute="leading" secondItem="YML-vU-O7V" secondAttribute="leading" constant="133" id="kjx-Rx-vUi"/>
+                            <constraint firstItem="AC9-56-igD" firstAttribute="bottom" secondItem="Ixd-DI-hIb" secondAttribute="bottom" constant="673" id="ygh-YY-4WP"/>
+                        </constraints>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Locations" image="location.fill" catalog="system" id="JeA-Jp-IBB"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="XEF-MO-6ok" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="5358" y="619"/>
+        </scene>
+        <!--Tab Bar Controller-->
+        <scene sceneID="sbi-Kw-ZDV">
+            <objects>
+                <tabBarController storyboardIdentifier="tabBarController" id="NAD-qX-Uwj" sceneMemberID="viewController">
+                    <navigationItem key="navigationItem" id="Olv-ae-8S1"/>
+                    <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="azM-ef-wuK">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="49"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="0BM-nV-hAv" kind="relationship" relationship="viewControllers" id="EpS-A8-GY0"/>
+                        <segue destination="TGe-Ky-gS1" kind="relationship" relationship="viewControllers" id="dIb-OO-iac"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="gdR-19-KAx" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4082" y="159"/>
+        </scene>
+        <!--Navigation Controller-->
+        <scene sceneID="rV7-YG-keD">
+            <objects>
+                <navigationController automaticallyAdjustsScrollViewInsets="NO" id="dz0-2d-DLj" sceneMemberID="viewController">
+                    <toolbarItems/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="ep5-hw-hvM">
+                        <rect key="frame" x="0.0" y="124" width="402" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <nil name="viewControllers"/>
+                    <connections>
+                        <segue destination="BYZ-38-t0r" kind="relationship" relationship="rootViewController" id="9cW-ub-Kdw"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="O59-wL-GTt" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="558.20895522388059" y="129.7482837528604"/>
+        </scene>
+        <!--Weather-->
+        <scene sceneID="ooT-SY-HUY">
+            <objects>
+                <viewController id="0BM-nV-hAv" customClass="TimeViewController" customModule="SkyCast3" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="Fn3-7T-4z6">
+                        <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="9yJ-zl-Htu">
+                                <rect key="frame" x="0.0" y="183.66666666666669" width="402" height="573.33333333333326"/>
+                                <color key="backgroundColor" systemColor="systemGray6Color"/>
+                                <color key="separatorColor" systemColor="systemGray6Color"/>
+                                <color key="sectionIndexBackgroundColor" systemColor="systemGray6Color"/>
+                            </tableView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="2TJ-6i-1RX">
+                                <rect key="frame" x="33.000000000000007" y="132" width="127.66666666666669" height="35.666666666666657"/>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" imagePlacement="trailing" title="Barcelona" imagePadding="4">
+                                    <imageReference key="image" image="arrow.down" catalog="system" symbolScale="small"/>
+                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="18"/>
+                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </buttonConfiguration>
+                            </button>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="location.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="G8u-p2-RYD">
+                                <rect key="frame" x="16" y="138" width="25" height="23.333333333333314"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="25" id="Oou-2g-VxF"/>
+                                    <constraint firstAttribute="height" constant="25" id="lZg-7x-5LU"/>
+                                </constraints>
+                            </imageView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="QjD-u5-JON"/>
+                        <color key="backgroundColor" systemColor="systemGray6Color"/>
+                        <constraints>
+                            <constraint firstItem="2TJ-6i-1RX" firstAttribute="leading" secondItem="G8u-p2-RYD" secondAttribute="trailing" constant="-8" id="3oZ-fh-CCc"/>
+                            <constraint firstItem="9yJ-zl-Htu" firstAttribute="trailing" secondItem="QjD-u5-JON" secondAttribute="trailing" id="AiD-bh-Del"/>
+                            <constraint firstItem="9yJ-zl-Htu" firstAttribute="bottom" secondItem="QjD-u5-JON" secondAttribute="bottom" id="Dim-le-XQT"/>
+                            <constraint firstItem="2TJ-6i-1RX" firstAttribute="top" secondItem="QjD-u5-JON" secondAttribute="top" constant="8" id="Nsg-CG-c4n"/>
+                            <constraint firstItem="G8u-p2-RYD" firstAttribute="top" secondItem="QjD-u5-JON" secondAttribute="top" constant="13" id="VBz-4d-URn"/>
+                            <constraint firstItem="G8u-p2-RYD" firstAttribute="leading" secondItem="QjD-u5-JON" secondAttribute="leading" constant="16" id="dcm-Gz-j0y"/>
+                            <constraint firstItem="9yJ-zl-Htu" firstAttribute="leading" secondItem="QjD-u5-JON" secondAttribute="leading" id="kQw-l9-6G6"/>
+                            <constraint firstItem="9yJ-zl-Htu" firstAttribute="top" secondItem="2TJ-6i-1RX" secondAttribute="bottom" constant="16" id="krS-6v-SLX"/>
+                        </constraints>
+                    </view>
+                    <tabBarItem key="tabBarItem" title="Weather" image="sun.min.fill" catalog="system" id="z0X-8E-b5b"/>
+                    <connections>
+                        <outlet property="tableView" destination="9yJ-zl-Htu" id="zfa-Fh-T5g"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="148-tf-3rl" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="5342" y="-25"/>
         </scene>
     </scenes>
+    <inferredMetricsTieBreakers>
+        <segue reference="XhM-XM-fK8"/>
+    </inferredMetricsTieBreakers>
     <resources>
         <image name="arrow.down" catalog="system" width="118" height="128"/>
         <image name="cloud.fill" catalog="system" width="128" height="87"/>
@@ -547,11 +660,12 @@
         <image name="location.fill" catalog="system" width="128" height="119"/>
         <image name="logo.png" width="300" height="282"/>
         <image name="sky.jpg" width="154.32000732421875" height="86.400001525878906"/>
+        <image name="sun.min.fill" catalog="system" width="128" height="123"/>
         <systemColor name="labelColor">
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemGray6Color">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
