@@ -20,9 +20,9 @@ struct WeatherMapper {
     static func makeHourly(from timeseries: [MetNoTimeSeries], now: Date, limit: Int) -> [HourlyItem] {
         let formatter = DateFormatter()
         formatter.locale = Locale.current
-        formatter.dateFormat = "HH:mm"
+        formatter.dateFormat = "h a"
 
-        return timeseries
+        var items = timeseries
             .filter { $0.time >= now }
             .prefix(limit)
             .map { series in
@@ -33,6 +33,17 @@ struct WeatherMapper {
                     systemIconName: systemSymbol(for: symbolCode)
                 )
             }
+
+        if !items.isEmpty {
+            let first = items[0]
+            items[0] = HourlyItem(
+                hour: "Now",
+                temperature: first.temperature,
+                systemIconName: first.systemIconName
+            )
+        }
+
+        return items
     }
 
     static func makeDaily(from timeseries: [MetNoTimeSeries], calendar: Calendar = .current) -> [DailyForecastItem] {
