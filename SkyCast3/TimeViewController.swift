@@ -13,7 +13,7 @@ class TimeViewController: UIViewController {
     @IBOutlet weak var tableView: UITableView!
     
     let data = [
-        ("22º", "Sun")
+        ("22º", "Mostly Sunny")
     ]
 
     override func viewDidLoad() {
@@ -21,8 +21,12 @@ class TimeViewController: UIViewController {
 
         tableView.delegate = self
         tableView.dataSource = self
+        
         tableView.register(UINib(nibName: "CustomCurrentTimeTableViewCell", bundle: nil),
                            forCellReuseIdentifier: "CustomCell")
+                           
+        tableView.register(UINib(nibName: "HourlyTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "HourlyTableCell")
     }
 }
 
@@ -30,30 +34,44 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView,
                    numberOfRowsInSection section: Int) -> Int {
-        return data.count
+        return 2
     }
 
-    func tableView(_ tableView: UITableView,
-                   cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: "CustomCell",
-            for: indexPath
-        ) as! CustomCurrentTimeTableViewCell
+        if indexPath.row == 0 {
+            // --- ROW 0: Current Time ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "CustomCell",
+                for: indexPath
+            ) as! CustomCurrentTimeTableViewCell
 
-        let item = data[indexPath.row]
-        cell.configure(title: item.0,
-                       subtitle: item.1,
-                       image: UIImage(systemName: "sun.min"))
+            if !data.isEmpty {
+                let item = data[0]
+                cell.configure(title: item.0,
+                               subtitle: item.1,
+                               image: UIImage(systemName: "sun.min"))
+            }
+            return cell
 
-        return cell
+        } else {
+            // --- ROW 1: Hourly ---
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: "HourlyTableCell",
+                for: indexPath
+            ) as! HourlyTableViewCell
+            
+            // cell.configure(...)
+            
+            return cell
+        }
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         if indexPath.row == 0 {
             return 200
         } else {
-            return 50
+            return 200
         }
     }
 }

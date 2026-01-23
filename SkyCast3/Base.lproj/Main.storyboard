@@ -188,7 +188,9 @@
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="SAJ-7K-Xm2">
                                 <rect key="frame" x="0.0" y="183.66666666666669" width="402" height="622.33333333333326"/>
-                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <color key="backgroundColor" systemColor="systemGray6Color"/>
+                                <color key="separatorColor" systemColor="systemGray6Color"/>
+                                <color key="sectionIndexBackgroundColor" systemColor="systemGray6Color"/>
                             </tableView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="onL-c3-gWt">
                                 <rect key="frame" x="33.000000000000007" y="132" width="127.66666666666669" height="35.666666666666657"/>
@@ -208,7 +210,7 @@
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="e22-MN-k3h"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <color key="backgroundColor" systemColor="systemGray6Color"/>
                         <constraints>
                             <constraint firstItem="WxE-cz-1Jb" firstAttribute="leading" secondItem="e22-MN-k3h" secondAttribute="leading" constant="16" id="0oO-ZJ-ZuC"/>
                             <constraint firstItem="onL-c3-gWt" firstAttribute="top" secondItem="e22-MN-k3h" secondAttribute="top" constant="8" id="4bg-pn-jOp"/>
@@ -547,9 +549,6 @@
         <image name="sky.jpg" width="154.32000732421875" height="86.400001525878906"/>
         <systemColor name="labelColor">
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
-        <systemColor name="systemBackgroundColor">
-            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemGray6Color">
             <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
