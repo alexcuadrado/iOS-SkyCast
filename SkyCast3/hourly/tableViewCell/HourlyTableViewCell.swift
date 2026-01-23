@@ -10,12 +10,26 @@ import UIKit
 class HourlyTableViewCell: UITableViewCell {
 
     //HourlyCollectionViewCell has ID: HourlyViewCell
-    
     @IBOutlet weak var collectionView: UICollectionView!
-    
+
+    private var items: [HourlyItem] = []
+
     override func awakeFromNib() {
         super.awakeFromNib()
-        // Initialization code
+        collectionView.delegate = self
+        collectionView.dataSource = self
+
+        collectionView.register(UINib(nibName: "HourlyCollectionViewCell", bundle: nil),
+                                forCellWithReuseIdentifier: "HourlyViewCell")
+
+        if let layout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
+            layout.scrollDirection = .horizontal
+            layout.minimumLineSpacing = 12
+            layout.sectionInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+            layout.itemSize = CGSize(width: 72, height: 90)
+        }
+
+        collectionView.showsHorizontalScrollIndicator = false
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
@@ -23,5 +37,35 @@ class HourlyTableViewCell: UITableViewCell {
 
         // Configure the view for the selected state
     }
+
+    func configure(with items: [HourlyItem]) {
+        self.items = items
+        collectionView.reloadData()
+    }
     
+}
+
+extension HourlyTableViewCell: UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
+        return items.count
+    }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        guard let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "HourlyViewCell",
+                                                            for: indexPath) as? HourlyCollectionViewCell else {
+            return UICollectionViewCell()
+        }
+
+        let item = items[indexPath.item]
+        cell.configure(hour: item.hour, temperature: item.temperature, iconName: item.systemIconName)
+        return cell
+    }
+}
+
+struct HourlyItem {
+    let hour: String
+    let temperature: String
+    let systemIconName: String
 }

@@ -16,6 +16,19 @@ class TimeViewController: UIViewController {
         ("22º", "Mostly Sunny")
     ]
 
+    private let hourlyItems: [HourlyItem] = [
+        HourlyItem(hour: "12:00", temperature: "22º", systemIconName: "sun.max"),
+        HourlyItem(hour: "13:00", temperature: "23º", systemIconName: "sun.max.fill"),
+        HourlyItem(hour: "14:00", temperature: "24º", systemIconName: "sun.max"),
+        HourlyItem(hour: "15:00", temperature: "24º", systemIconName: "cloud.sun"),
+        HourlyItem(hour: "16:00", temperature: "23º", systemIconName: "cloud.sun.fill"),
+        HourlyItem(hour: "17:00", temperature: "21º", systemIconName: "cloud"),
+        HourlyItem(hour: "18:00", temperature: "19º", systemIconName: "cloud.sun"),
+        HourlyItem(hour: "19:00", temperature: "17º", systemIconName: "cloud"),
+        HourlyItem(hour: "20:00", temperature: "16º", systemIconName: "cloud.moon"),
+        HourlyItem(hour: "21:00", temperature: "14º", systemIconName: "moon.stars")
+    ]
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -61,7 +74,7 @@ extension TimeViewController: UITableViewDataSource, UITableViewDelegate {
                 for: indexPath
             ) as! HourlyTableViewCell
             
-            // cell.configure(...)
+            cell.configure(with: hourlyItems)
             
             return cell
         }

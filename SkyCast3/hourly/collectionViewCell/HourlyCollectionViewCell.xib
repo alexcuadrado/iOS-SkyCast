@@ -30,6 +30,9 @@
                 <constraint firstItem="aXV-mS-Nse" firstAttribute="leading" secondItem="gTV-IL-0wX" secondAttribute="leading" constant="19" id="Ov9-6a-PPo"/>
                 <constraint firstItem="aXV-mS-Nse" firstAttribute="top" secondItem="gTV-IL-0wX" secondAttribute="top" constant="15" id="ign-1J-Jsz"/>
             </constraints>
+            <connections>
+                <outlet property="titleLabel" destination="aXV-mS-Nse" id="3kC-6L-59o"/>
+            </connections>
             <point key="canvasLocation" x="141" y="154"/>
         </collectionViewCell>
     </objects>
