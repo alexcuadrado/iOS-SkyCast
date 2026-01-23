@@ -58,7 +58,7 @@ extension HourlyTableViewCell: UICollectionViewDataSource, UICollectionViewDeleg
         }
         
         let item = items[indexPath.item]
-        cell.configure(hour: item.hour, temperature: item.temperature, iconName: item.systemIconName)
+        cell.configure(hour: item.hour, temperature: item.temperature, iconURL: item.iconURL)
         return cell
     }
 }
@@ -66,5 +66,5 @@ extension HourlyTableViewCell: UICollectionViewDataSource, UICollectionViewDeleg
 struct HourlyItem {
     let hour: String
     let temperature: String
-    let systemIconName: String
+    let iconURL: URL?
 }

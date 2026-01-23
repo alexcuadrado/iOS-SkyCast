@@ -3,7 +3,7 @@ import Foundation
 struct CurrentWeatherItem {
     let temperatureText: String
     let conditionText: String
-    let systemIconName: String
+    let iconURL: URL?
 }
 
 struct WeatherMapper {
@@ -13,7 +13,7 @@ struct WeatherMapper {
         return CurrentWeatherItem(
             temperatureText: formattedTemperature(temp),
             conditionText: description(for: symbolCode),
-            systemIconName: systemSymbol(for: symbolCode)
+            iconURL: iconURL(for: symbolCode)
         )
     }
 
@@ -30,7 +30,7 @@ struct WeatherMapper {
                 return HourlyItem(
                     hour: formatter.string(from: series.time),
                     temperature: formattedTemperature(series.data.instant.details.air_temperature),
-                    systemIconName: systemSymbol(for: symbolCode)
+                    iconURL: iconURL(for: symbolCode)
                 )
             }
     }
@@ -50,7 +50,7 @@ struct WeatherMapper {
                 day: dayLabel(for: day, calendar: calendar),
                 minTemperature: minTemp,
                 maxTemperature: maxTemp,
-                systemIconName: systemSymbol(for: symbolCode)
+                iconURL: iconURL(for: symbolCode)
             )
         }
     }
@@ -116,38 +116,12 @@ struct WeatherMapper {
         }
     }
 
-    private static func systemSymbol(for code: String) -> String {
-        switch code {
-        case "clearsky_day":
-            return "sun.max.fill"
-        case "clearsky_night", "clearsky_polartwilight":
-            return "moon.stars.fill"
-        case "fair_day":
-            return "sun.max"
-        case "fair_night", "fair_polartwilight":
-            return "moon"
-        case "partlycloudy_day", "partlycloudy_polartwilight":
-            return "cloud.sun.fill"
-        case "partlycloudy_night":
-            return "cloud.moon.fill"
-        case "cloudy":
-            return "cloud.fill"
-        case "lightrain", "lightrainshowers_day", "lightrainshowers_night", "lightrainshowers_polartwilight":
-            return "cloud.drizzle.fill"
-        case "rain", "rainshowers_day", "rainshowers_night", "rainshowers_polartwilight":
-            return "cloud.rain.fill"
-        case "heavyrain", "heavyrainshowers_day", "heavyrainshowers_night", "heavyrainshowers_polartwilight":
-            return "cloud.heavyrain.fill"
-        case "snow", "snowshowers_day", "snowshowers_night", "snowshowers_polartwilight":
-            return "snow"
-        case "fog":
-            return "cloud.fog.fill"
-        case "sleet", "sleetshowers_day", "sleetshowers_night", "sleetshowers_polartwilight":
-            return "cloud.sleet.fill"
-        case "thunderstorm", "rainandthunder", "rainshowersandthunder_day", "rainshowersandthunder_night", "rainshowersandthunder_polartwilight":
-            return "cloud.bolt.rain.fill"
-        default:
-            return "cloud"
-        }
+    private static func iconURL(for code: String) -> URL? {
+        var components = URLComponents(string: "https://api.met.no/weatherapi/weathericon/2.0/")
+        components?.queryItems = [
+            URLQueryItem(name: "symbol", value: code),
+            URLQueryItem(name: "content_type", value: "image/png")
+        ]
+        return components?.url
     }
 }

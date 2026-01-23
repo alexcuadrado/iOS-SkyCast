@@ -15,12 +15,19 @@ class CustomCurrentTimeTableViewCell: UITableViewCell {
     
     override func awakeFromNib() {
         super.awakeFromNib()
+        customImageView.contentMode = .scaleAspectFit
     }
 
-    func configure(title: String, subtitle: String, image: UIImage?) {
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        customImageView.cancelRemoteImageLoad()
+        customImageView.image = nil
+    }
+
+    func configure(title: String, subtitle: String, iconURL: URL?) {
         titleLabel.text = title
         subtitleLabel.text = subtitle
-        customImageView.image = image
+        customImageView.setRemoteImage(from: iconURL)
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
