@@ -23,6 +23,9 @@ class TimeViewController: UIViewController {
 
         tableView.delegate = self
         tableView.dataSource = self
+        // Register the custom cell nib to ensure outlets are loaded
+        tableView.register(UINib(nibName: "CustomCurrentTimeTableViewCell", bundle: nil),
+                           forCellReuseIdentifier: "CustomCell")
     }
 }
 
