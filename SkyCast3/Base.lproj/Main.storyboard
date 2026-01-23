@@ -536,8 +536,12 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="-1" estimatedSectionHeaderHeight="-1" sectionFooterHeight="-1" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="sj3-o5-iRI">
-                                <rect key="frame" x="0.0" y="245" width="402" height="512"/>
+                                <rect key="frame" x="0.0" y="245" width="402" height="0.0"/>
                                 <color key="backgroundColor" systemColor="systemGray6Color"/>
+                                <connections>
+                                    <outlet property="dataSource" destination="TGe-Ky-gS1" id="xk2-Qf-fzv"/>
+                                    <outlet property="delegate" destination="TGe-Ky-gS1" id="FJP-6i-2D5"/>
+                                </connections>
                             </tableView>
                             <searchBar contentMode="redraw" placeholder="Search for locations" translatesAutoresizingMaskIntoConstraints="NO" id="Rln-W1-cnZ">
                                 <rect key="frame" x="21" y="165" width="360" height="64"/>
@@ -557,7 +561,7 @@
                             <constraint firstItem="Rln-W1-cnZ" firstAttribute="top" secondItem="Ixd-DI-hIb" secondAttribute="bottom" constant="20" id="0ma-pr-oQa"/>
                             <constraint firstItem="Ixd-DI-hIb" firstAttribute="top" secondItem="AC9-56-igD" secondAttribute="top" id="292-HF-Vm0"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="trailing" secondItem="AC9-56-igD" secondAttribute="trailing" id="2sA-9H-vhy"/>
-                            <constraint firstItem="sj3-o5-iRI" firstAttribute="bottom" secondItem="AC9-56-igD" secondAttribute="bottom" id="4Dy-Gc-lzm"/>
+                            <constraint firstItem="sj3-o5-iRI" firstAttribute="height" constant="0.0" id="3f0-2Y-h6u"/>
                             <constraint firstItem="Ixd-DI-hIb" firstAttribute="centerX" secondItem="AC9-56-igD" secondAttribute="centerX" id="7TX-2i-4se"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="leading" secondItem="AC9-56-igD" secondAttribute="leading" id="HyM-1G-HmP"/>
                             <constraint firstItem="sj3-o5-iRI" firstAttribute="top" secondItem="Rln-W1-cnZ" secondAttribute="bottom" constant="16" id="Obn-e6-Vig"/>
@@ -568,6 +572,8 @@
                     <tabBarItem key="tabBarItem" title="Locations" image="location.fill" catalog="system" id="JeA-Jp-IBB"/>
                     <connections>
                         <outlet property="searchBar" destination="Rln-W1-cnZ" id="jzZ-2m-VB0"/>
+                        <outlet property="suggestionsHeightConstraint" destination="3f0-2Y-h6u" id="xY2-6k-7uX"/>
+                        <outlet property="suggestionsTableView" destination="sj3-o5-iRI" id="tJj-sN-tpP"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="XEF-MO-6ok" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>

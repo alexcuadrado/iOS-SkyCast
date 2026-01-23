@@ -10,17 +10,18 @@ import UIKit
 class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
+    @IBOutlet weak var suggestionsTableView: UITableView!
+    @IBOutlet weak var suggestionsHeightConstraint: NSLayoutConstraint!
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
-    private let suggestionsTableView = UITableView()
     private var suggestions: [GeoSearchResult] = []
-    private var suggestionsHeightConstraint: NSLayoutConstraint?
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         searchBar.delegate = self
-        configureSuggestionsTableView()
+        suggestionsTableView.tableFooterView = UIView()
+        suggestionsTableView.isHidden = true
     }
 
     override func viewDidLayoutSubviews() {
@@ -28,24 +29,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         updateSuggestionsHeight()
     }
 
-    private func configureSuggestionsTableView() {
-        suggestionsTableView.translatesAutoresizingMaskIntoConstraints = false
-        suggestionsTableView.dataSource = self
-        suggestionsTableView.delegate = self
-        suggestionsTableView.tableFooterView = UIView()
-        suggestionsTableView.isHidden = true
-
-        view.addSubview(suggestionsTableView)
-
-        suggestionsHeightConstraint = suggestionsTableView.heightAnchor.constraint(equalToConstant: 0)
-
-        NSLayoutConstraint.activate([
-            suggestionsTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 8),
-            suggestionsTableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 21),
-            suggestionsTableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -21),
-            suggestionsHeightConstraint
-        ].compactMap { $0 })
-    }
 
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         debounceTimer?.invalidate()
@@ -139,14 +122,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 
     private func updateSuggestionsHeight() {
         guard !suggestionsTableView.isHidden else {
-            suggestionsHeightConstraint?.constant = 0
+            suggestionsHeightConstraint.constant = 0
             return
         }
 
         suggestionsTableView.layoutIfNeeded()
         let contentHeight = suggestionsTableView.contentSize.height
         let availableHeight = max(0, view.safeAreaLayoutGuide.layoutFrame.height - searchBar.frame.maxY - 16)
-        suggestionsHeightConstraint?.constant = min(contentHeight, availableHeight)
+        suggestionsHeightConstraint.constant = min(contentHeight, availableHeight)
         view.layoutIfNeeded()
     }
 
