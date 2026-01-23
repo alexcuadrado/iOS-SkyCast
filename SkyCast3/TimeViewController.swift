@@ -13,7 +13,7 @@ class TimeViewController: UIViewController {
     @IBOutlet weak var tableView: UITableView!
 
     private let weatherService = MetNoWeatherService(
-        userAgent: "SkyCast3/1.0 (iOS; contact: hello@example.com)"
+        userAgent: "SkyCast3/1.0"
     )
     private let location = (lat: 41.3874, lon: 2.1686)
 
