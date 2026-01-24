@@ -383,7 +383,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         case .authorizedAlways, .authorizedWhenInUse:
             manager.startUpdatingLocation()
         case .denied, .restricted:
-            break
+            manager.stopUpdatingLocation()
+            if currentLocation != nil {
+                currentLocation = nil
+                savedLocationsTableView.reloadData()
+            }
         case .notDetermined:
             break
         @unknown default:
