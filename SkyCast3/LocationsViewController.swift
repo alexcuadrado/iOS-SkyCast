@@ -6,11 +6,10 @@
 //
 
 import UIKit
-import CoreLocation
 import FirebaseAuth
 import FirebaseFirestore
 
-class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate, CLLocationManagerDelegate {
+class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var suggestionsTableView: UITableView!
@@ -21,12 +20,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
-    private let locationManager = CLLocationManager()
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [FavoriteDestination] = []
     private let db = Firestore.firestore()
-    private var showsCurrentLocationRow = false
+    private let showsCurrentLocationRow = true
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -41,15 +39,12 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.delegate = self
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
-        locationManager.delegate = self
-        updateCurrentLocationRowVisibility()
         savedLocationsTableView.reloadData()
 
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        updateCurrentLocationRowVisibility()
         Task { await loadSavedLocations() }
     }
 
@@ -249,15 +244,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         view.layoutIfNeeded()
     }
 
-    private func updateCurrentLocationRowVisibility() {
-        let status = locationManager.authorizationStatus
-        let isAuthorized = (status == .authorizedAlways || status == .authorizedWhenInUse)
-        if showsCurrentLocationRow != isAuthorized {
-            showsCurrentLocationRow = isAuthorized
-            savedLocationsTableView.reloadData()
-        }
-    }
-
     private func refreshSavedLocationsWeather() async {
         for index in savedLocations.indices {
             let location = savedLocations[index]
@@ -362,12 +348,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         present(alert, animated: true, completion: nil)
     }
 
-}
-
-extension LocationsViewController {
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        updateCurrentLocationRowVisibility()
-    }
 }
 
 extension Notification.Name {
