@@ -240,6 +240,30 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         tabBarController?.selectedIndex = 0
     }
 
+    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+        if tableView == suggestionsTableView {
+            return false
+        }
+
+        if currentLocationItem != nil && indexPath.row == 0 {
+            return false
+        }
+        return true
+    }
+
+    func tableView(_ tableView: UITableView,
+                   commit editingStyle: UITableViewCell.EditingStyle,
+                   forRowAt indexPath: IndexPath) {
+        guard tableView == savedLocationsTableView, editingStyle == .delete else { return }
+
+        let offset = currentLocationItem == nil ? 0 : 1
+        let savedIndex = indexPath.row - offset
+        guard savedLocations.indices.contains(savedIndex) else { return }
+
+        savedLocations.remove(at: savedIndex)
+        tableView.deleteRows(at: [indexPath], with: .automatic)
+    }
+
     private func updateSuggestionsHeight() {
         guard !suggestionsTableView.isHidden else {
             suggestionsHeightConstraint.constant = 0
