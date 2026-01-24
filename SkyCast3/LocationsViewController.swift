@@ -254,7 +254,29 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         }
 
         let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { _, _, completion in
-            completion(true)
+            let savedIndex = indexPath.row - (self.showsCurrentLocationRow ? 1 : 0)
+            guard self.savedLocations.indices.contains(savedIndex) else {
+                completion(false)
+                return
+            }
+
+            let item = self.savedLocations[savedIndex]
+            Task { [weak self] in
+                guard let self = self else { return }
+                do {
+                    try await self.deleteFavoriteDestination(item)
+                    await MainActor.run {
+                        self.savedLocations.remove(at: savedIndex)
+                        self.savedLocationsTableView.deleteRows(at: [indexPath], with: .automatic)
+                        completion(true)
+                    }
+                } catch {
+                    await MainActor.run {
+                        self.showAlert(title: "Unable to delete location", message: error.localizedDescription)
+                        completion(false)
+                    }
+                }
+            }
         }
 
         let configuration = UISwipeActionsConfiguration(actions: [deleteAction])
@@ -343,6 +365,17 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             .document(userID)
             .collection("favorite_destinations")
             .addDocument(data: data)
+    }
+
+    private func deleteFavoriteDestination(_ destination: FavoriteDestination) async throws {
+        let userID = try currentUserID()
+        guard let documentID = destination.id else { return }
+        try await db
+            .collection("users")
+            .document(userID)
+            .collection("favorite_destinations")
+            .document(documentID)
+            .delete()
     }
     
     private func fetchFavoriteDestinations() async throws -> [FavoriteDestination] {
