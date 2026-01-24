@@ -7,6 +7,7 @@
 
 import UIKit
 import FirebaseAuth
+import FirebaseFirestore
 import Security
 
 final class ProfileViewController: UIViewController {
@@ -14,7 +15,10 @@ final class ProfileViewController: UIViewController {
     @IBOutlet weak var greetingLabel: UILabel!
     @IBOutlet weak var avatarImageView: UIImageView!
     @IBOutlet weak var emailLabel: UILabel!
+    @IBOutlet weak var savedCitiesLabel: UILabel!
     @IBOutlet weak var logoutButton: UIButton!
+
+    private let db = Firestore.firestore()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -23,6 +27,11 @@ final class ProfileViewController: UIViewController {
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor = UIColor.systemBlue
         populateUser()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        Task { await updateSavedCitiesCount() }
     }
 
     private func configureBackgroundImage() {
@@ -44,6 +53,32 @@ final class ProfileViewController: UIViewController {
     private func populateUser() {
         let email = Auth.auth().currentUser?.email ?? "Unknown email"
         emailLabel.text = email
+    }
+
+    private func updateSavedCitiesCount() async {
+        guard let userID = Auth.auth().currentUser?.uid else {
+            await MainActor.run {
+                self.savedCitiesLabel.text = "Ciudades guardadas: 0"
+            }
+            return
+        }
+
+        do {
+            let snapshot = try await db
+                .collection("users")
+                .document(userID)
+                .collection("favorite_destinations")
+                .getDocuments()
+
+            let count = snapshot.documents.count
+            await MainActor.run {
+                self.savedCitiesLabel.text = "Ciudades guardadas: \(count)"
+            }
+        } catch {
+            await MainActor.run {
+                self.savedCitiesLabel.text = "Ciudades guardadas: 0"
+            }
+        }
     }
 
     @IBAction func logOutTapped(_ sender: Any) {

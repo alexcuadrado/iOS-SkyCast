@@ -663,6 +663,20 @@
                                 <color key="textColor" red="0.0" green="0.0" blue="0.0" alpha="0.5" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="center" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Ciudades guardadas: 0" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="p2o-5A-3Gs">
+                                <rect key="frame" x="76" y="417" width="250" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="250" id="b9s-9g-8gq"/>
+                                    <constraint firstAttribute="height" constant="50" id="n0E-Sb-2py"/>
+                                </constraints>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="17"/>
+                                <color key="textColor" systemColor="systemRedColor"/>
+                                <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius" value="10"/>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="layer.masksToBounds" value="YES"/>
+                                </userDefinedRuntimeAttributes>
+                            </label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="bC1-0o-QnV"/>
                         <color key="backgroundColor" systemColor="systemGray6Color"/>
@@ -671,12 +685,15 @@
                             <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="7Ga-qN-reB"/>
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="top" secondItem="xgW-dm-XQf" secondAttribute="bottom" constant="8" symbolic="YES" id="EA0-oh-5WJ"/>
                             <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="kCh-bn-1Yk" secondAttribute="bottom" constant="16" id="Fwk-ke-jJP"/>
+                            <constraint firstItem="p2o-5A-3Gs" firstAttribute="top" secondItem="o3f-Qm-n2A" secondAttribute="bottom" constant="24" id="JcW-xC-SdK"/>
+                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="top" secondItem="p2o-5A-3Gs" secondAttribute="bottom" constant="16" id="KME-H8-kmK"/>
                             <constraint firstItem="kCh-bn-1Yk" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="76" id="PZp-Sl-Jld"/>
                             <constraint firstItem="xgW-dm-XQf" firstAttribute="top" secondItem="D6O-6g-8x9" secondAttribute="bottom" constant="8" id="VaK-yl-du0"/>
                             <constraint firstItem="bC1-0o-QnV" firstAttribute="bottom" secondItem="G8v-2U-rQd" secondAttribute="bottom" constant="32" id="Zqk-yp-mKl"/>
                             <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="xgW-dm-XQf" secondAttribute="trailing" constant="116" id="cI8-eG-izX"/>
                             <constraint firstItem="D6O-6g-8x9" firstAttribute="top" secondItem="bC1-0o-QnV" secondAttribute="top" constant="32" id="htu-L4-6A8"/>
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="iRc-ij-1mg"/>
+                            <constraint firstItem="p2o-5A-3Gs" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="kST-z2-LPO"/>
                             <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="D6O-6g-8x9" secondAttribute="trailing" constant="24" id="oNf-bV-oaf"/>
                             <constraint firstItem="G8v-2U-rQd" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="76" id="omK-bx-fOZ"/>
                             <constraint firstItem="D6O-6g-8x9" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="pcF-Zj-cW5"/>
@@ -691,6 +708,7 @@
                         <outlet property="emailLabel" destination="o3f-Qm-n2A" id="dHy-1f-5nA"/>
                         <outlet property="greetingLabel" destination="D6O-6g-8x9" id="jv2-9Z-5uZ"/>
                         <outlet property="logoutButton" destination="G8v-2U-rQd" id="h4R-2M-Kw1"/>
+                        <outlet property="savedCitiesLabel" destination="p2o-5A-3Gs" id="C8y-1o-8fB"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Jp3-1x-8oG" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
