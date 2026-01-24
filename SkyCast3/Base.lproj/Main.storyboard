@@ -17,19 +17,20 @@
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="cloud.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="r9n-Zx-6nE">
-                                <rect key="frame" x="51" y="327" width="300" height="220"/>
-                                <color key="tintColor" red="0.83921568630000004" green="0.90588235289999997" blue="0.96470588239999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="☁️" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="r9n-Zx-6nE">
+                                <rect key="frame" x="41" y="301" width="320" height="260"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="140"/>
+                                <color key="textColor" red="0.56862745100000005" green="0.73725490199999997" blue="0.89803921570000005" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="number" keyPath="alpha">
-                                        <real key="value" value="0.18"/>
+                                        <real key="value" value="0.2"/>
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="300" id="h3U-2T-k6m"/>
-                                    <constraint firstAttribute="height" constant="220" id="vPk-8C-dt2"/>
+                                    <constraint firstAttribute="width" constant="320" id="h3U-2T-k6m"/>
+                                    <constraint firstAttribute="height" constant="260" id="vPk-8C-dt2"/>
                                 </constraints>
-                            </imageView>
+                            </label>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sky.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="HZm-7h-LNH">
                                 <rect key="frame" x="16" y="62" width="370" height="262"/>
                                 <constraints>
@@ -129,7 +130,7 @@
                                 <buttonConfiguration key="configuration" style="plain" image="faceid" catalog="system" title="Log In with Face ID" imagePadding="14">
                                     <backgroundConfiguration key="background" cornerRadius="5" image="launch_background.jpeg"/>
                                     <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
-                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 </buttonConfiguration>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="color" keyPath="borderColor">
@@ -646,7 +647,9 @@
                                 </constraints>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" image="rectangle.portrait.and.arrow.right" catalog="system" title="Log out" imagePadding="12">
-                                    <backgroundConfiguration key="background" cornerRadius="23" image="launch_background.jpeg"/>
+                                    <backgroundConfiguration key="background" cornerRadius="23">
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </backgroundConfiguration>
                                     <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
                                     <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 </buttonConfiguration>
