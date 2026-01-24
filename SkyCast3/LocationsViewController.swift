@@ -6,9 +6,8 @@
 //
 
 import UIKit
-import CoreLocation
 
-class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate, CLLocationManagerDelegate {
+class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var suggestionsTableView: UITableView!
@@ -19,9 +18,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
-    private let locationManager = CLLocationManager()
-    private var currentLocationItem: SavedLocation?
-    private var currentLocationCoordinates: CLLocationCoordinate2D?
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [SavedLocation] = [
@@ -46,35 +42,12 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
 
-        configureLocation()
-
         Task { await refreshSavedLocationsWeather() }
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateSuggestionsHeight()
-    }
-
-    private func configureLocation() {
-        locationManager.delegate = self
-        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
-        locationManager.requestWhenInUseAuthorization()
-        switch locationManager.authorizationStatus {
-        case .authorizedAlways, .authorizedWhenInUse:
-            locationManager.requestLocation()
-        case .denied, .restricted, .notDetermined:
-            break
-        @unknown default:
-            break
-        }
-    }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        if locationManager.authorizationStatus == .authorizedAlways || locationManager.authorizationStatus == .authorizedWhenInUse {
-            locationManager.requestLocation()
-        }
     }
 
 
@@ -157,7 +130,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         if tableView == suggestionsTableView {
             return suggestions.count
         }
-        return savedLocations.count + (currentLocationItem == nil ? 0 : 1)
+        return savedLocations.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -177,13 +150,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return UITableViewCell()
         }
 
-        let offset = currentLocationItem == nil ? 0 : 1
-        let item: SavedLocation
-        if offset == 1 && indexPath.row == 0, let currentItem = currentLocationItem {
-            item = currentItem
-        } else {
-            item = savedLocations[indexPath.row - offset]
-        }
+        let item = savedLocations[indexPath.row]
         cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
         cell.selectionStyle = .none
         return cell
@@ -207,27 +174,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return
         }
 
-        let offset = currentLocationItem == nil ? 0 : 1
-        let item: SavedLocation
-        if offset == 1 && indexPath.row == 0, let currentItem = currentLocationItem {
-            item = currentItem
-        } else {
-            item = savedLocations[indexPath.row - offset]
-        }
-        if item.city == "Current location" {
-            guard let coords = currentLocationCoordinates else { return }
-            NotificationCenter.default.post(
-                name: .savedLocationSelected,
-                object: nil,
-                userInfo: [
-                    "lat": coords.latitude,
-                    "lon": coords.longitude,
-                    "city": item.city
-                ]
-            )
-            tabBarController?.selectedIndex = 0
-            return
-        }
+        let item = savedLocations[indexPath.row]
         NotificationCenter.default.post(
             name: .savedLocationSelected,
             object: nil,
@@ -254,24 +201,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     }
 
     private func refreshSavedLocationsWeather() async {
-        if let coords = currentLocationCoordinates, let currentItem = currentLocationItem {
-            do {
-                let response = try await weatherService.fetchWeather(lat: coords.latitude, lon: coords.longitude)
-                guard let currentSeries = response.properties.timeseries.first else { return }
-                let current = WeatherMapper.makeCurrent(from: currentSeries)
-                await MainActor.run {
-                    var updatedItem = currentItem
-                    updatedItem.temperature = current.temperatureText
-                    updatedItem.iconSystemName = current.systemIconName
-                    currentLocationItem = updatedItem
-                    savedLocationsTableView.reloadRows(at: [IndexPath(row: 0, section: 0)], with: .automatic)
-                }
-            } catch {
-                print("Current location weather error: \(error)")
-            }
-        }
-
-        let offset = currentLocationItem == nil ? 0 : 1
         for index in savedLocations.indices {
             let location = savedLocations[index]
             do {
@@ -281,7 +210,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                 await MainActor.run {
                     savedLocations[index].temperature = current.temperatureText
                     savedLocations[index].iconSystemName = current.systemIconName
-                    savedLocationsTableView.reloadRows(at: [IndexPath(row: index + offset, section: 0)], with: .automatic)
+                    savedLocationsTableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
                 }
             } catch {
                 print("Saved location weather error for \(location.city): \(error)")
@@ -289,46 +218,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         }
     }
 
-}
-
-// MARK: - CLLocationManagerDelegate
-
-extension LocationsViewController {
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        switch manager.authorizationStatus {
-        case .authorizedAlways, .authorizedWhenInUse:
-            manager.requestLocation()
-        case .denied, .restricted:
-            currentLocationItem = nil
-            currentLocationCoordinates = nil
-            savedLocationsTableView.reloadData()
-        case .notDetermined:
-            break
-        @unknown default:
-            currentLocationItem = nil
-            currentLocationCoordinates = nil
-            savedLocationsTableView.reloadData()
-        }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else { return }
-        currentLocationCoordinates = location.coordinate
-        currentLocationItem = SavedLocation(
-            city: "Current location",
-            country: "",
-            latitude: location.coordinate.latitude,
-            longitude: location.coordinate.longitude,
-            temperature: currentLocationItem?.temperature ?? "--",
-            iconSystemName: currentLocationItem?.iconSystemName ?? "cloud"
-        )
-        savedLocationsTableView.reloadData()
-        Task { await refreshSavedLocationsWeather() }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("Location error: \(error.localizedDescription)")
-    }
 }
 
 extension Notification.Name {
