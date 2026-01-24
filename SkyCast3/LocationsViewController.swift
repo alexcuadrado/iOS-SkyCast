@@ -240,6 +240,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             suggestionsTableView.reloadData()
             updateSuggestionsHeight()
             view.endEditing(true)
+            searchBar.text = ""
 
             // Manejo seguro del opcional
             let countryName = item.country ?? "Unknown"
