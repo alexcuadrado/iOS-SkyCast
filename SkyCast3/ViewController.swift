@@ -18,29 +18,34 @@ class ViewController: UIViewController {
     
     
     @IBAction func faceIDButton(_ sender: Any) {
-        do {
-            let credentials = try fetchTodasLasCredenciales()
+        authenticateUser { [weak self] success in
+            guard let self = self else { return }
+            guard success else { return }
             
-            if credentials.isEmpty {
-                print("No hay credenciales previas.")
-                return
+            do {
+                let credentials = try self.fetchTodasLasCredenciales()
+                
+                if credentials.isEmpty {
+                    print("No hay credenciales previas.")
+                    return
+                }
+                
+                if credentials.count == 1, let only = credentials.first {
+                    self.navigateToLogin(with: only)
+                } else {
+                    self.presentCredentialPicker(credentials, sender: sender)
+                }
+                
+            } catch {
+                // Si no hay nada (-25300) o cancela, simplemente no hacemos nada
+                // y dejamos que el usuario escriba manualmente.
+                print("No hay credenciales previas o el usuario canceló el Face ID.")
             }
-            
-            if credentials.count == 1, let only = credentials.first {
-                navigateToLogin(with: only)
-            } else {
-                presentCredentialPicker(credentials, sender: sender)
-            }
-            
-        } catch {
-            // Si no hay nada (-25300) o cancela, simplemente no hacemos nada
-            // y dejamos que el usuario escriba manualmente.
-            print("No hay credenciales previas o el usuario canceló el Face ID.")
         }
     }
     
 
-    func authenticateUser() {
+    func authenticateUser(completion: @escaping (Bool) -> Void) {
         let context = LAContext()
         var error: NSError?
 
@@ -52,13 +57,10 @@ class ViewController: UIViewController {
                 
                 if success {
                     print("¡Éxito! Usuario autenticado.")
-                    DispatchQueue.main.async {
-                        self.switchScreen(identificador: "tabBarController")  
-                    }
-                    
-                    // Aquí navegas a la siguiente pantalla
+                    DispatchQueue.main.async { completion(true) }
                 } else {
                     // Maneja el error (ej. mostrar un mensaje o pedir contraseña manual)
+                    DispatchQueue.main.async { completion(false) }
                 }
                 
             }
@@ -66,6 +68,7 @@ class ViewController: UIViewController {
             // El dispositivo no tiene biometría o no está configurada
             let e = error?.localizedDescription ?? "You don't have biometrics or you don't have them configured"
             self.showAlert(title: "Biometrics not available", message: e)
+            completion(false)
         }
     }
     
