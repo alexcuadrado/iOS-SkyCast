@@ -2,7 +2,7 @@
 //  ProfileViewController.swift
 //  SkyCast3
 //
-//  Created by Warp on 24/1/26.
+//  Created by Marc Fermín Ferrer on 24/1/26.
 //
 
 import UIKit
@@ -23,7 +23,6 @@ final class ProfileViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         configureBackgroundImage()
-        greetingLabel.text = "Welcome back"
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor = UIColor.systemBlue
         populateUser()
@@ -58,7 +57,7 @@ final class ProfileViewController: UIViewController {
     private func updateSavedCitiesCount() async {
         guard let userID = Auth.auth().currentUser?.uid else {
             await MainActor.run {
-                self.savedCitiesLabel.text = "Ciudades guardadas: 0"
+                self.savedCitiesLabel.text = "🏙️ Saved cities: 0"
             }
             return
         }
@@ -72,11 +71,11 @@ final class ProfileViewController: UIViewController {
 
             let count = snapshot.documents.count
             await MainActor.run {
-                self.savedCitiesLabel.text = "Ciudades guardadas: \(count)"
+                self.savedCitiesLabel.text = "🏙️ Saved cities: \(count)"
             }
         } catch {
             await MainActor.run {
-                self.savedCitiesLabel.text = "Ciudades guardadas: 0"
+                self.savedCitiesLabel.text = "🏙️ Saved cities: 0"
             }
         }
     }
