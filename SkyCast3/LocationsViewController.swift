@@ -244,6 +244,48 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         tabBarController?.selectedIndex = 0
     }
 
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard tableView == savedLocationsTableView else { return nil }
+
+        if currentLocation != nil && indexPath.row == 0 {
+            return nil
+        }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
+            guard let self = self else {
+                completion(false)
+                return
+            }
+
+            let savedIndex = self.currentLocation == nil ? indexPath.row : indexPath.row - 1
+            let destination = self.savedLocations[savedIndex]
+
+            Task { [weak self] in
+                guard let self = self else {
+                    completion(false)
+                    return
+                }
+
+                do {
+                    try await self.deleteFavoriteDestination(destination)
+                    await MainActor.run {
+                        self.savedLocations.remove(at: savedIndex)
+                        self.savedLocationsTableView.deleteRows(at: [indexPath], with: .automatic)
+                    }
+                    completion(true)
+                } catch {
+                    await MainActor.run {
+                        self.showAlert(title: "Unable to delete location", message: error.localizedDescription)
+                    }
+                    completion(false)
+                }
+            }
+        }
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
+    }
+
     private func updateSuggestionsHeight() {
         guard !suggestionsTableView.isHidden else {
             suggestionsHeightConstraint.constant = 0
@@ -295,11 +337,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     
     private enum FavoriteError: LocalizedError {
         case notAuthenticated
+        case missingDocumentID
         
         var errorDescription: String? {
             switch self {
             case .notAuthenticated:
                 return "You must be logged in to manage favorite locations."
+            case .missingDocumentID:
+                return "Unable to delete this location right now."
             }
         }
     }
@@ -325,6 +370,20 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             .document(userID)
             .collection("favorite_destinations")
             .addDocument(data: data)
+    }
+
+    private func deleteFavoriteDestination(_ destination: FavoriteDestination) async throws {
+        let userID = try currentUserID()
+        guard let documentID = destination.id else {
+            throw FavoriteError.missingDocumentID
+        }
+
+        try await db
+            .collection("users")
+            .document(userID)
+            .collection("favorite_destinations")
+            .document(documentID)
+            .delete()
     }
     
     private func fetchFavoriteDestinations() async throws -> [FavoriteDestination] {
