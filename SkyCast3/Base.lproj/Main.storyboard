@@ -620,8 +620,16 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="G8v-2U-rQd">
-                                <rect key="frame" x="164" y="384" width="74" height="20"/>
-                                <state key="normal" title="Log out"/>
+                                <rect key="frame" x="24" y="384" width="354" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="50" id="q9R-Hn-2sE"/>
+                                </constraints>
+                                <state key="normal" title="Button"/>
+                                <buttonConfiguration key="configuration" style="plain" image="rectangle.portrait.and.arrow.right" catalog="system" title="Log out" imagePadding="14">
+                                    <backgroundConfiguration key="background" cornerRadius="5" image="launch_background.jpeg"/>
+                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
+                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </buttonConfiguration>
                                 <connections>
                                     <action selector="logOutTapped:" destination="pR0-FI-leX" eventType="touchUpInside" id="MeQ-7R-N8F"/>
                                 </connections>
@@ -639,7 +647,8 @@
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="PWc-8r-KMn"/>
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="S4n-6g-2pN"/>
                             <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="o3f-Qm-n2A" secondAttribute="bottom" constant="24" id="R3r-1v-0pm"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="y9D-7e-Xa7"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="f4A-0h-bQ2"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="o2h-6S-DiK"/>
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="Profile" image="person.crop.circle" catalog="system" id="ePm-9t-3kE"/>
