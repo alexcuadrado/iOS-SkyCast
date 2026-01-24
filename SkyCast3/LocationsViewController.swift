@@ -7,6 +7,7 @@
 
 import UIKit
 import CoreLocation
+import FirebaseAuth
 
 class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate, CLLocationManagerDelegate {
 
@@ -22,14 +23,16 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private let locationManager = CLLocationManager()
     private var currentLocationItem: SavedLocation?
     private var currentLocationCoordinates: CLLocationCoordinate2D?
+    private let userDefaults = UserDefaults.standard
     
     private var suggestions: [GeoSearchResult] = []
-    private var savedLocations: [SavedLocation] = [
-        SavedLocation(city: "Madrid", country: "Spain", latitude: 40.4168, longitude: -3.7038),
-        SavedLocation(city: "Barcelona", country: "Spain", latitude: 41.3874, longitude: 2.1686),
-        SavedLocation(city: "London", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276),
-        SavedLocation(city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522),
-        SavedLocation(city: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050)
+    private var savedLocations: [SavedLocation] = []
+    private let defaultLocations: [PersistedLocation] = [
+        PersistedLocation(city: "Madrid", country: "Spain", latitude: 40.4168, longitude: -3.7038),
+        PersistedLocation(city: "Barcelona", country: "Spain", latitude: 41.3874, longitude: 2.1686),
+        PersistedLocation(city: "London", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276),
+        PersistedLocation(city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522),
+        PersistedLocation(city: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050)
     ]
 
     override func viewDidLoad() {
@@ -46,6 +49,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
 
+        loadSavedLocations()
         configureLocation()
 
         Task { await refreshSavedLocationsWeather() }
@@ -151,6 +155,42 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         var iconSystemName: String = "cloud"
     }
 
+    private struct PersistedLocation: Codable {
+        let city: String
+        let country: String
+        let latitude: Double
+        let longitude: Double
+    }
+
+    private func savedLocationsStorageKey() -> String {
+        let userId = Auth.auth().currentUser?.uid ?? "guest"
+        return "savedLocations.\(userId)"
+    }
+
+    private func loadSavedLocations() {
+        let key = savedLocationsStorageKey()
+        if let data = userDefaults.data(forKey: key),
+           let persisted = try? JSONDecoder().decode([PersistedLocation].self, from: data),
+           !persisted.isEmpty {
+            savedLocations = persisted.map {
+                SavedLocation(city: $0.city, country: $0.country, latitude: $0.latitude, longitude: $0.longitude)
+            }
+        } else {
+            savedLocations = defaultLocations.map {
+                SavedLocation(city: $0.city, country: $0.country, latitude: $0.latitude, longitude: $0.longitude)
+            }
+        }
+    }
+
+    private func persistSavedLocations() {
+        let key = savedLocationsStorageKey()
+        let persisted = savedLocations.map {
+            PersistedLocation(city: $0.city, country: $0.country, latitude: $0.latitude, longitude: $0.longitude)
+        }
+        guard let data = try? JSONEncoder().encode(persisted) else { return }
+        userDefaults.set(data, forKey: key)
+    }
+
     // MARK: - UITableViewDataSource
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -217,6 +257,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                     longitude: item.longitude
                 )
                 savedLocations.append(newLocation)
+                persistSavedLocations()
                 savedLocationsTableView.reloadData()
                 Task { await refreshSavedLocationsWeather() }
             }
@@ -278,6 +319,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 
         savedLocations.remove(at: savedIndex)
         tableView.deleteRows(at: [indexPath], with: .automatic)
+        persistSavedLocations()
     }
 
     private func updateSuggestionsHeight() {
