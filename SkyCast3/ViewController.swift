@@ -40,6 +40,7 @@ class ViewController: UIViewController {
                 // Si no hay nada (-25300) o cancela, simplemente no hacemos nada
                 // y dejamos que el usuario escriba manualmente.
                 print("No hay credenciales previas o el usuario canceló el Face ID.")
+                self.showAlert(title: "No credentials found", message: "To sign in with Face ID, a user must first log in so credentials are saved in the keychain.")
             }
         }
     }
