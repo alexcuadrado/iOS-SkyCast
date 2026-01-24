@@ -42,14 +42,6 @@
                         <nil key="textColor"/>
                         <nil key="highlightedColor"/>
                     </label>
-                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="m2M-0M-F5R">
-                        <rect key="frame" x="276" y="18" width="28" height="28"/>
-                        <constraints>
-                            <constraint firstAttribute="width" constant="28" id="G4r-Cw-Uly"/>
-                            <constraint firstAttribute="height" constant="28" id="Z3t-8R-7K1"/>
-                        </constraints>
-                        <state key="normal" image="trash" catalog="system"/>
-                    </button>
                 </subviews>
                 <color key="backgroundColor" systemColor="systemGray6Color"/>
                 <constraints>
@@ -57,9 +49,7 @@
                     <constraint firstItem="scG-7W-FwP" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="16" id="4qU-X6-4l2"/>
                     <constraint firstItem="W9A-1q-u2p" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" constant="10" id="4sG-4U-Zpg"/>
                     <constraint firstItem="W9A-1q-u2p" firstAttribute="leading" secondItem="scG-7W-FwP" secondAttribute="trailing" constant="12" id="L2d-m0-Wsm"/>
-                    <constraint firstItem="m2M-0M-F5R" firstAttribute="trailing" secondItem="H2p-sc-9uM" secondAttribute="trailing" constant="-16" id="8rS-4J-0WW"/>
-                    <constraint firstItem="m2M-0M-F5R" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="EJ5-LR-1U3"/>
-                    <constraint firstItem="6RU-uI-1qT" firstAttribute="trailing" secondItem="m2M-0M-F5R" secondAttribute="leading" constant="-8" id="d2h-1E-6V4"/>
+                    <constraint firstItem="6RU-uI-1qT" firstAttribute="trailing" secondItem="H2p-sc-9uM" secondAttribute="trailing" constant="-16" id="93m-JJ-mvI"/>
                     <constraint firstItem="6RU-uI-1qT" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="ZxY-a5-dO5"/>
                     <constraint firstItem="6RU-uI-1qT" firstAttribute="leading" secondItem="W9A-1q-u2p" secondAttribute="trailing" constant="8" id="a0O-5F-CKv"/>
                     <constraint firstItem="r64-4J-Znh" firstAttribute="top" secondItem="W9A-1q-u2p" secondAttribute="bottom" constant="4" id="ah7-Ej-0m2"/>

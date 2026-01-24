@@ -239,6 +239,29 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         tabBarController?.selectedIndex = 0
     }
 
+    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
+        guard tableView == savedLocationsTableView else { return false }
+        if showsCurrentLocationRow && indexPath.row == 0 {
+            return false
+        }
+        return true
+    }
+
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard tableView == savedLocationsTableView else { return nil }
+        if showsCurrentLocationRow && indexPath.row == 0 {
+            return nil
+        }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { _, _, completion in
+            completion(true)
+        }
+
+        let configuration = UISwipeActionsConfiguration(actions: [deleteAction])
+        configuration.performsFirstActionWithFullSwipe = false
+        return configuration
+    }
+
     private func updateSuggestionsHeight() {
         guard !suggestionsTableView.isHidden else {
             suggestionsHeightConstraint.constant = 0
