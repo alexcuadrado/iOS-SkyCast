@@ -26,7 +26,7 @@ class ViewController: UIViewController {
                 let credentials = try self.fetchTodasLasCredenciales()
                 
                 if credentials.isEmpty {
-                    print("No hay credenciales previas.")
+                    self.showAlert(title: "No credentials found", message: "To sign in with Face ID, a user must first log in so credentials are saved in the keychain.")
                     return
                 }
                 
