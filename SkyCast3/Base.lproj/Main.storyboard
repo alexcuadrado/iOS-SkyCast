@@ -17,6 +17,19 @@
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="cloud.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="r9n-Zx-6nE">
+                                <rect key="frame" x="51" y="327" width="300" height="220"/>
+                                <color key="tintColor" red="0.83921568630000004" green="0.90588235289999997" blue="0.96470588239999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="alpha">
+                                        <real key="value" value="0.18"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="300" id="h3U-2T-k6m"/>
+                                    <constraint firstAttribute="height" constant="220" id="vPk-8C-dt2"/>
+                                </constraints>
+                            </imageView>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sky.jpg" translatesAutoresizingMaskIntoConstraints="NO" id="HZm-7h-LNH">
                                 <rect key="frame" x="16" y="62" width="370" height="262"/>
                                 <constraints>
@@ -613,20 +626,27 @@
                                     <constraint firstAttribute="height" constant="96" id="W2n-xA-r2L"/>
                                 </constraints>
                             </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Your Profile" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="KkP-fm-W4b">
+                                <rect key="frame" x="24" y="341" width="354" height="22"/>
+                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="20"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="email@example.com" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="o3f-Qm-n2A">
-                                <rect key="frame" x="24" y="341" width="354" height="19"/>
+                                <rect key="frame" x="24" y="369" width="354" height="19"/>
                                 <fontDescription key="fontDescription" type="system" weight="medium" pointSize="16"/>
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="G8v-2U-rQd">
-                                <rect key="frame" x="24" y="384" width="354" height="50"/>
+                                <rect key="frame" x="101" y="800" width="200" height="46"/>
                                 <constraints>
-                                    <constraint firstAttribute="height" constant="50" id="q9R-Hn-2sE"/>
+                                    <constraint firstAttribute="height" constant="46" id="q9R-Hn-2sE"/>
+                                    <constraint firstAttribute="width" constant="200" id="oZ1-0X-s9V"/>
                                 </constraints>
                                 <state key="normal" title="Button"/>
-                                <buttonConfiguration key="configuration" style="plain" image="rectangle.portrait.and.arrow.right" catalog="system" title="Log out" imagePadding="14">
-                                    <backgroundConfiguration key="background" cornerRadius="5" image="launch_background.jpeg"/>
+                                <buttonConfiguration key="configuration" style="plain" image="rectangle.portrait.and.arrow.right" catalog="system" title="Log out" imagePadding="12">
+                                    <backgroundConfiguration key="background" cornerRadius="23" image="launch_background.jpeg"/>
                                     <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
                                     <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 </buttonConfiguration>
@@ -639,16 +659,20 @@
                         <color key="backgroundColor" systemColor="systemGray6Color"/>
                         <constraints>
                             <constraint firstItem="D6O-6g-8x9" firstAttribute="top" secondItem="bC1-0o-QnV" secondAttribute="top" constant="60" id="0rE-1o-aqf"/>
+                            <constraint firstItem="r9n-Zx-6nE" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="3G4-Kq-9mX"/>
+                            <constraint firstItem="r9n-Zx-6nE" firstAttribute="centerY" secondItem="bC1-0o-QnV" secondAttribute="centerY" constant="20" id="H8Q-4p-JtX"/>
                             <constraint firstItem="D6O-6g-8x9" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="8XL-l3-m4S"/>
                             <constraint firstItem="D6O-6g-8x9" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="9vD-vR-6md"/>
                             <constraint firstItem="xgW-dm-XQf" firstAttribute="top" secondItem="D6O-6g-8x9" secondAttribute="bottom" constant="20" id="C3a-Pt-4YQ"/>
                             <constraint firstItem="xgW-dm-XQf" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="L6b-7z-7n1"/>
-                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="top" secondItem="xgW-dm-XQf" secondAttribute="bottom" constant="16" id="Ob7-9N-LM4"/>
+                            <constraint firstItem="KkP-fm-W4b" firstAttribute="top" secondItem="xgW-dm-XQf" secondAttribute="bottom" constant="16" id="N7k-6S-Nc9"/>
+                            <constraint firstItem="KkP-fm-W4b" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="pG3-6f-qYx"/>
+                            <constraint firstItem="KkP-fm-W4b" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="Wv1-2g-Mf1"/>
+                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="top" secondItem="KkP-fm-W4b" secondAttribute="bottom" constant="6" id="Ob7-9N-LM4"/>
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="PWc-8r-KMn"/>
                             <constraint firstItem="o3f-Qm-n2A" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="S4n-6g-2pN"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="o3f-Qm-n2A" secondAttribute="bottom" constant="24" id="R3r-1v-0pm"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="f4A-0h-bQ2"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="o2h-6S-DiK"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="mG0-3Z-hR8"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="bottom" secondItem="G8v-2U-rQd" secondAttribute="bottom" constant="24" id="t2H-9H-3rU"/>
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="Profile" image="person.crop.circle" catalog="system" id="ePm-9t-3kE"/>
