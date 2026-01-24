@@ -280,7 +280,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         }
 
         let configuration = UISwipeActionsConfiguration(actions: [deleteAction])
-        configuration.performsFirstActionWithFullSwipe = false
+        configuration.performsFirstActionWithFullSwipe = true
         return configuration
     }
 
