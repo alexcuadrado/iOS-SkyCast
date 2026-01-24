@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		0290D63C2F22A3B300B71FB0 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 0290D63B2F22A3B300B71FB0 /* FirebaseAnalytics */; };
 		0290D6422F22A8DF00B71FB0 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 0290D6412F22A8DF00B71FB0 /* FirebaseAuth */; };
+		029C5DF12F24D43C00C4A7BE /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 029C5DF02F24D43C00C4A7BE /* FirebaseFirestore */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 			files = (
 				0290D63C2F22A3B300B71FB0 /* FirebaseAnalytics in Frameworks */,
 				0290D6422F22A8DF00B71FB0 /* FirebaseAuth in Frameworks */,
+				029C5DF12F24D43C00C4A7BE /* FirebaseFirestore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -87,6 +89,7 @@
 			packageProductDependencies = (
 				0290D63B2F22A3B300B71FB0 /* FirebaseAnalytics */,
 				0290D6412F22A8DF00B71FB0 /* FirebaseAuth */,
+				029C5DF02F24D43C00C4A7BE /* FirebaseFirestore */,
 			);
 			productName = SkyCast3;
 			productReference = 0239748E2F227FEA00B530D4 /* SkyCast3.app */;
@@ -377,6 +380,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0290D63A2F22A3B300B71FB0 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAuth;
+		};
+		029C5DF02F24D43C00C4A7BE /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0290D63A2F22A3B300B71FB0 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
