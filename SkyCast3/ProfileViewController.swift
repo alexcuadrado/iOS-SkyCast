@@ -20,19 +20,24 @@ final class ProfileViewController: UIViewController {
         configureBackgroundImage()
         greetingLabel.text = "Welcome back"
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
-        avatarImageView.tintColor = UIColor.systemGray
+        avatarImageView.tintColor = UIColor.systemBlue
         populateUser()
     }
 
     private func configureBackgroundImage() {
         let image = UIImage(named: "cloud") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "cloud", ofType: "png") ?? "")
         let backgroundImageView = UIImageView(image: image)
-        backgroundImageView.contentMode = .scaleAspectFill
-        backgroundImageView.frame = view.bounds
-        backgroundImageView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        backgroundImageView.clipsToBounds = true
+        backgroundImageView.contentMode = .scaleAspectFit
+        backgroundImageView.translatesAutoresizingMaskIntoConstraints = false
 
         view.insertSubview(backgroundImageView, at: 0)
+
+        NSLayoutConstraint.activate([
+            backgroundImageView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            backgroundImageView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            backgroundImageView.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.7),
+            backgroundImageView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.7)
+        ])
     }
 
     private func populateUser() {
