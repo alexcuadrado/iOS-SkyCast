@@ -204,6 +204,22 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             // Manejo seguro del opcional
             let countryName = item.country ?? "Unknown"
             print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
+            let exists = savedLocations.contains { existing in
+                existing.city.caseInsensitiveCompare(item.name) == .orderedSame
+                    && abs(existing.latitude - item.latitude) < 0.0001
+                    && abs(existing.longitude - item.longitude) < 0.0001
+            }
+            if !exists {
+                let newLocation = SavedLocation(
+                    city: item.name,
+                    country: item.country ?? "Unknown",
+                    latitude: item.latitude,
+                    longitude: item.longitude
+                )
+                savedLocations.append(newLocation)
+                savedLocationsTableView.reloadData()
+                Task { await refreshSavedLocationsWeather() }
+            }
             return
         }
 
