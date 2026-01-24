@@ -17,11 +17,22 @@ final class ProfileViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = UIColor.systemGray6
+        configureBackgroundImage()
         greetingLabel.text = "Welcome back"
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor = UIColor.systemGray
         populateUser()
+    }
+
+    private func configureBackgroundImage() {
+        let image = UIImage(named: "cloud") ?? UIImage(contentsOfFile: Bundle.main.path(forResource: "cloud", ofType: "png") ?? "")
+        let backgroundImageView = UIImageView(image: image)
+        backgroundImageView.contentMode = .scaleAspectFill
+        backgroundImageView.frame = view.bounds
+        backgroundImageView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        backgroundImageView.clipsToBounds = true
+
+        view.insertSubview(backgroundImageView, at: 0)
     }
 
     private func populateUser() {
