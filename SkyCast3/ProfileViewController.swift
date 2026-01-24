@@ -7,6 +7,7 @@
 
 import UIKit
 import FirebaseAuth
+import Security
 
 final class ProfileViewController: UIViewController {
 
@@ -15,12 +16,16 @@ final class ProfileViewController: UIViewController {
     @IBOutlet weak var emailLabel: UILabel!
     @IBOutlet weak var logoutButton: UIButton!
 
+    private let clearKeychainButton = UIButton(type: .system)
+
     override func viewDidLoad() {
         super.viewDidLoad()
         configureBackgroundImage()
         greetingLabel.text = "Welcome back"
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor = UIColor.systemBlue
+        avatarImageView.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
+        configureClearKeychainButton()
         populateUser()
     }
 
@@ -45,12 +50,59 @@ final class ProfileViewController: UIViewController {
         emailLabel.text = email
     }
 
+    private func configureClearKeychainButton() {
+        clearKeychainButton.setTitle("Clear Keychain", for: .normal)
+        clearKeychainButton.setTitleColor(.systemRed, for: .normal)
+        clearKeychainButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        clearKeychainButton.translatesAutoresizingMaskIntoConstraints = false
+        clearKeychainButton.addTarget(self, action: #selector(clearKeychainTapped), for: .touchUpInside)
+
+        view.addSubview(clearKeychainButton)
+
+        NSLayoutConstraint.activate([
+            clearKeychainButton.topAnchor.constraint(equalTo: logoutButton.bottomAnchor, constant: 12),
+            clearKeychainButton.centerXAnchor.constraint(equalTo: view.centerXAnchor)
+        ])
+    }
+
     @IBAction func logOutTapped(_ sender: Any) {
         do {
             try Auth.auth().signOut()
             switchScreen(identificador: "WelcomVC")
         } catch {
             showAlert(title: "Logout failed", message: error.localizedDescription)
+        }
+    }
+
+    @objc private func clearKeychainTapped() {
+        guard let email = Auth.auth().currentUser?.email else {
+            showAlert(title: "No user", message: "No active user to clear credentials.")
+            return
+        }
+
+        do {
+            try deleteKeyChainItem(email: email)
+            showAlert(title: "Keychain cleared", message: "Your saved credentials were removed.")
+        } catch {
+            if case KeychainError.unhandledError(let status) = error {
+                let msg = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown OSStatus"
+                showAlert(title: "Keychain error", message: "\(msg) (\(status))")
+            } else {
+                showAlert(title: "Keychain error", message: "Couldn't remove your credentials.")
+            }
+        }
+    }
+
+    private func deleteKeyChainItem(email: String) throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrAccount as String: email,
+            kSecAttrService as String: "AppLoginService"
+        ]
+
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw KeychainError.unhandledError(status: status)
         }
     }
 
