@@ -37,8 +37,6 @@ class ViewController: UIViewController {
                 }
                 
             } catch {
-                // Si no hay nada (-25300) o cancela, simplemente no hacemos nada
-                // y dejamos que el usuario escriba manualmente.
                 print("No hay credenciales previas o el usuario canceló el Face ID.")
                 self.showAlert(title: "No credentials found", message: "To sign in with Face ID, a user must first log in so credentials are saved in the keychain.")
             }
@@ -50,10 +48,9 @@ class ViewController: UIViewController {
         let context = LAContext()
         var error: NSError?
 
-        // 1. Verificamos si el dispositivo permite biometría (Face ID o Touch ID)
+        // Verificamos si el dispositivo permite biometría (Face ID o Touch ID)
         if context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) {
             
-            // 2. Lanzamos la alerta
             context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "this si for security reasons") { success, authenticationError in
                 
                 if success {
@@ -90,7 +87,6 @@ class ViewController: UIViewController {
         // Creamos la alerta
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         
-        // Añadimos el botón "OK"
         let okAction = UIAlertAction(title: "OK", style: .default, handler: nil)
         alert.addAction(okAction)
         
@@ -114,7 +110,7 @@ class ViewController: UIViewController {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: "AppLoginService", // Buscamos por el nombre de la App
             kSecMatchLimit as String: kSecMatchLimitAll,   // Dame todos
-            kSecReturnAttributes as String: true,          // Necesito el Email (Account)
+            kSecReturnAttributes as String: true,          // Necesito el Email 
             kSecReturnData as String: true,                // Necesito la Password
             kSecUseAuthenticationContext as String: context,
             kSecUseOperationPrompt as String: "Accede con Face ID"
