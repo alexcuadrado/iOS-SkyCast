@@ -185,7 +185,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if tableView == suggestionsTableView {
             let item = suggestions[indexPath.row]
-            searchBar.text = item.name
+            searchBar.text = ""
             suggestions = []
             suggestionsTableView.isHidden = true
             suggestionsTableView.reloadData()
