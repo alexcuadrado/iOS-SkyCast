@@ -16,16 +16,12 @@ final class ProfileViewController: UIViewController {
     @IBOutlet weak var emailLabel: UILabel!
     @IBOutlet weak var logoutButton: UIButton!
 
-    private let clearKeychainButton = UIButton(type: .system)
-
     override func viewDidLoad() {
         super.viewDidLoad()
         configureBackgroundImage()
         greetingLabel.text = "Welcome back"
         avatarImageView.image = UIImage(systemName: "person.crop.circle.fill")
         avatarImageView.tintColor = UIColor.systemBlue
-        avatarImageView.transform = CGAffineTransform(scaleX: 1.4, y: 1.4)
-        configureClearKeychainButton()
         populateUser()
     }
 
@@ -50,21 +46,6 @@ final class ProfileViewController: UIViewController {
         emailLabel.text = email
     }
 
-    private func configureClearKeychainButton() {
-        clearKeychainButton.setTitle("Clear Keychain", for: .normal)
-        clearKeychainButton.setTitleColor(.systemRed, for: .normal)
-        clearKeychainButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .semibold)
-        clearKeychainButton.translatesAutoresizingMaskIntoConstraints = false
-        clearKeychainButton.addTarget(self, action: #selector(clearKeychainTapped), for: .touchUpInside)
-
-        view.addSubview(clearKeychainButton)
-
-        NSLayoutConstraint.activate([
-            clearKeychainButton.topAnchor.constraint(equalTo: logoutButton.bottomAnchor, constant: 12),
-            clearKeychainButton.centerXAnchor.constraint(equalTo: view.centerXAnchor)
-        ])
-    }
-
     @IBAction func logOutTapped(_ sender: Any) {
         do {
             try Auth.auth().signOut()
@@ -74,7 +55,7 @@ final class ProfileViewController: UIViewController {
         }
     }
 
-    @objc private func clearKeychainTapped() {
+    @IBAction private func clearKeychainTapped(_ sender: Any) {
         guard let email = Auth.auth().currentUser?.email else {
             showAlert(title: "No user", message: "No active user to clear credentials.")
             return
