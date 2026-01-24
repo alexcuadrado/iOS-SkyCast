@@ -92,14 +92,8 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     }
 
     @objc private func handleSavedLocationSelected(_ notification: Notification) {
-        guard let userInfo = notification.userInfo else { return }
-
-        if userInfo["useCurrentLocation"] as? Bool == true {
-            configureLocation()
-            return
-        }
-
         guard
+            let userInfo = notification.userInfo,
             let lat = userInfo["lat"] as? Double,
             let lon = userInfo["lon"] as? Double,
             let city = userInfo["city"] as? String

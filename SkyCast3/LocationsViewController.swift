@@ -6,10 +6,11 @@
 //
 
 import UIKit
+import CoreLocation
 import FirebaseAuth
 import FirebaseFirestore
 
-class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
+class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate, CLLocationManagerDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var suggestionsTableView: UITableView!
@@ -20,11 +21,12 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
+    private let locationManager = CLLocationManager()
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [FavoriteDestination] = []
+    private var currentLocation: FavoriteDestination?
     private let db = Firestore.firestore()
-    private let showsCurrentLocationRow = true
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -39,13 +41,20 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.delegate = self
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
-        savedLocationsTableView.reloadData()
+
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        locationManager.requestWhenInUseAuthorization()
 
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         Task { await loadSavedLocations() }
+        let status = locationManager.authorizationStatus
+        if status == .authorizedAlways || status == .authorizedWhenInUse {
+            locationManager.startUpdatingLocation()
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -138,7 +147,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         if tableView == suggestionsTableView {
             return suggestions.count
         }
-        return savedLocations.count + (showsCurrentLocationRow ? 1 : 0)
+        return savedLocations.count + (currentLocation == nil ? 0 : 1)
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -158,13 +167,13 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return UITableViewCell()
         }
 
-        if showsCurrentLocationRow && indexPath.row == 0 {
-            cell.configure(city: "Current location", country: nil, temperature: "--", iconSystemName: "location.fill")
+        if let currentLocation = currentLocation, indexPath.row == 0 {
+            cell.configure(city: currentLocation.city, country: "", temperature: currentLocation.temperature, iconSystemName: currentLocation.iconSystemName)
             cell.selectionStyle = .none
             return cell
         }
 
-        let savedIndex = indexPath.row - (showsCurrentLocationRow ? 1 : 0)
+        let savedIndex = currentLocation == nil ? indexPath.row : indexPath.row - 1
         let item = savedLocations[savedIndex]
         cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
         cell.selectionStyle = .none
@@ -207,17 +216,21 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return
         }
 
-        if showsCurrentLocationRow && indexPath.row == 0 {
+        if let currentLocation = currentLocation, indexPath.row == 0 {
             NotificationCenter.default.post(
                 name: .savedLocationSelected,
                 object: nil,
-                userInfo: ["useCurrentLocation": true]
+                userInfo: [
+                    "lat": currentLocation.latitude,
+                    "lon": currentLocation.longitude,
+                    "city": currentLocation.city
+                ]
             )
             tabBarController?.selectedIndex = 0
             return
         }
 
-        let savedIndex = indexPath.row - (showsCurrentLocationRow ? 1 : 0)
+        let savedIndex = currentLocation == nil ? indexPath.row : indexPath.row - 1
         let item = savedLocations[savedIndex]
         NotificationCenter.default.post(
             name: .savedLocationSelected,
@@ -245,6 +258,21 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     }
 
     private func refreshSavedLocationsWeather() async {
+        if let current = currentLocation {
+            do {
+                let response = try await weatherService.fetchWeather(lat: current.latitude, lon: current.longitude)
+                guard let currentSeries = response.properties.timeseries.first else { return }
+                let weather = WeatherMapper.makeCurrent(from: currentSeries)
+                await MainActor.run {
+                    self.currentLocation?.temperature = weather.temperatureText
+                    self.currentLocation?.iconSystemName = weather.systemIconName
+                    self.savedLocationsTableView.reloadRows(at: [IndexPath(row: 0, section: 0)], with: .automatic)
+                }
+            } catch {
+                print("Current location weather error: \(error)")
+            }
+        }
+
         for index in savedLocations.indices {
             let location = savedLocations[index]
             do {
@@ -254,8 +282,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                 await MainActor.run {
                     savedLocations[index].temperature = current.temperatureText
                     savedLocations[index].iconSystemName = current.systemIconName
-                    let rowIndex = index + (showsCurrentLocationRow ? 1 : 0)
-                    savedLocationsTableView.reloadRows(at: [IndexPath(row: rowIndex, section: 0)], with: .automatic)
+                    let row = (self.currentLocation == nil) ? index : index + 1
+                    savedLocationsTableView.reloadRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
                 }
             } catch {
                 print("Saved location weather error for \(location.city): \(error)")
@@ -346,6 +374,50 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
         present(alert, animated: true, completion: nil)
+    }
+
+    // MARK: - CLLocationManagerDelegate
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            break
+        case .notDetermined:
+            break
+        @unknown default:
+            break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        manager.stopUpdatingLocation()
+
+        let updated = FavoriteDestination(
+            id: nil,
+            city: "Current location",
+            country: "",
+            latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude
+        )
+
+        let shouldReload = currentLocation == nil
+            || currentLocation?.latitude != updated.latitude
+            || currentLocation?.longitude != updated.longitude
+
+        currentLocation = updated
+
+        if shouldReload {
+            savedLocationsTableView.reloadData()
+        }
+
+        Task { await refreshSavedLocationsWeather() }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        print("Location error: \(error.localizedDescription)")
     }
 
 }
