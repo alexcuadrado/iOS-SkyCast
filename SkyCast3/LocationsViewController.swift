@@ -114,8 +114,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         currentSearchTask?.resume()
     }
     
-    // MARK: - Models (Non-isolated)
-    
     nonisolated private struct GeoSearchResponse: Decodable, Sendable {
         let results: [GeoSearchResult]?
     }
@@ -140,8 +138,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             case city, country, latitude, longitude
         }
     }
-
-    // MARK: - UITableViewDataSource
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if tableView == suggestionsTableView {
@@ -180,8 +176,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         return cell
     }
 
-    // MARK: - UITableViewDelegate
-
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if tableView == suggestionsTableView {
             let item = suggestions[indexPath.row]
@@ -192,7 +186,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             updateSuggestionsHeight()
             view.endEditing(true)
 
-            // Manejo seguro del opcional
             let countryName = item.country ?? "Unknown"
             let destination = FavoriteDestination(
                 id: nil,
@@ -332,9 +325,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             }
         }
     }
-    
-    // MARK: - Firestore (Favorites)
-    
+
     private enum FavoriteError: LocalizedError {
         case notAuthenticated
         case missingDocumentID
@@ -434,8 +425,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
         present(alert, animated: true, completion: nil)
     }
-
-    // MARK: - CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {

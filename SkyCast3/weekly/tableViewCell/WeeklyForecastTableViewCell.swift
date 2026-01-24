@@ -63,7 +63,6 @@ class WeeklyForecastTableViewCell: UITableViewCell {
                                                           cornerRadius: cardContainerView.layer.cornerRadius).cgPath
     }
     
-    // Fill width reflects the relative min/max temperatures for the whole week.
     private func updateNormalizedRange(for item: DailyForecastItem, within overallRange: ClosedRange<Double>) {
         let lower = overallRange.lowerBound
         let upper = max(overallRange.upperBound, lower + 1)
