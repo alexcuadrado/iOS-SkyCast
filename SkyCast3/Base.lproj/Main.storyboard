@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24412" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="dz0-2d-DLj">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="24506" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="dz0-2d-DLj">
     <device id="retina6_3" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24405"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="24504"/>
         <capability name="Image references" minToolsVersion="12.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
@@ -601,39 +601,49 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Welcome back" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="D6O-6g-8x9">
-                                <rect key="frame" x="24" y="184" width="354" height="29"/>
+                                <rect key="frame" x="24" y="156" width="354" height="29"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="29" id="7gh-9T-24G"/>
+                                    <constraint firstAttribute="width" constant="354" id="iO2-Yf-had"/>
+                                </constraints>
                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="24"/>
                                 <nil key="textColor"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="person.crop.circle.fill" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="xgW-dm-XQf">
-                                <rect key="frame" x="131" y="233.66666666666666" width="140" height="140"/>
+                                <rect key="frame" x="116" y="193.66666666666669" width="170" height="168.66666666666669"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="140" id="1h7-2W-3jK"/>
-                                    <constraint firstAttribute="height" constant="140" id="W2n-xA-r2L"/>
+                                    <constraint firstAttribute="height" constant="170" id="Ah8-eG-dz6"/>
+                                    <constraint firstAttribute="width" constant="170" id="jd7-HE-rvT"/>
                                 </constraints>
                             </imageView>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Your Profile" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="KkP-fm-W4b">
-                                <rect key="frame" x="24" y="345" width="354" height="24"/>
-                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="20"/>
-                                <nil key="textColor"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="email@example.com" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="o3f-Qm-n2A">
-                                <rect key="frame" x="24" y="375" width="354" height="19"/>
-                                <fontDescription key="fontDescription" type="system" weight="medium" pointSize="16"/>
-                                <nil key="textColor"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="G8v-2U-rQd">
-                                <rect key="frame" x="101" y="491" width="200" height="46"/>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="kCh-bn-1Yk">
+                                <rect key="frame" x="76" y="609" width="250" height="50"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="oZ1-0X-s9V"/>
-                                    <constraint firstAttribute="height" constant="46" id="q9R-Hn-2sE"/>
+                                    <constraint firstAttribute="width" constant="250" id="DLf-bm-fvm"/>
+                                    <constraint firstAttribute="height" constant="50" id="fT4-Rs-95z"/>
+                                </constraints>
+                                <state key="normal" title="Clear Keychain"/>
+                                <buttonConfiguration key="configuration" style="plain" image="key.fill" catalog="system" title="Clear Keychain" imagePadding="12">
+                                    <backgroundConfiguration key="background" cornerRadius="10">
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </backgroundConfiguration>
+                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
+                                    <color key="baseForegroundColor" systemColor="tintColor"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="clearKeychainTapped:" destination="pR0-FI-leX" eventType="touchUpInside" id="STU-xW-0sB"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="G8v-2U-rQd">
+                                <rect key="frame" x="76" y="675" width="250" height="50"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="50" id="Uh7-Qx-DF0"/>
+                                    <constraint firstAttribute="width" constant="250" id="jlX-Ud-SLJ"/>
                                 </constraints>
                                 <state key="normal" title="Button"/>
                                 <buttonConfiguration key="configuration" style="plain" image="rectangle.portrait.and.arrow.right" catalog="system" title="Log out" imagePadding="12">
-                                    <backgroundConfiguration key="background" cornerRadius="23">
+                                    <backgroundConfiguration key="background" cornerRadius="16">
                                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                     </backgroundConfiguration>
                                     <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
@@ -643,43 +653,36 @@
                                     <action selector="logOutTapped:" destination="pR0-FI-leX" eventType="touchUpInside" id="MeQ-7R-N8F"/>
                                 </connections>
                             </button>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="kCh-bn-1Yk">
-                                <rect key="frame" x="101" y="431" width="200" height="46"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="email@example.com" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="o3f-Qm-n2A">
+                                <rect key="frame" x="24" y="371" width="354" height="22"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="200" id="V5O-3t-9F7"/>
-                                    <constraint firstAttribute="height" constant="46" id="r7W-jB-uN6"/>
+                                    <constraint firstAttribute="width" constant="354" id="3wS-Qv-p5E"/>
+                                    <constraint firstAttribute="height" constant="22" id="hlw-VN-1Du"/>
                                 </constraints>
-                                <state key="normal" title="Clear Keychain"/>
-                                <buttonConfiguration key="configuration" style="plain" image="key.fill" catalog="system" title="Clear Keychain" imagePadding="12">
-                                    <backgroundConfiguration key="background" cornerRadius="23">
-                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                    </backgroundConfiguration>
-                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
-                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
-                                </buttonConfiguration>
-                                <connections>
-                                    <action selector="clearKeychainTapped:" destination="pR0-FI-leX" eventType="touchUpInside" id="STU-xW-0sB"/>
-                                </connections>
-                            </button>
+                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="18"/>
+                                <color key="textColor" red="0.0" green="0.0" blue="0.0" alpha="0.5" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="bC1-0o-QnV"/>
                         <color key="backgroundColor" systemColor="systemGray6Color"/>
                         <constraints>
-                            <constraint firstItem="D6O-6g-8x9" firstAttribute="top" secondItem="bC1-0o-QnV" secondAttribute="top" constant="60" id="0rE-1o-aqf"/>
-                            <constraint firstItem="D6O-6g-8x9" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="8XL-l3-m4S"/>
-                            <constraint firstItem="D6O-6g-8x9" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="9vD-vR-6md"/>
-                            <constraint firstItem="xgW-dm-XQf" firstAttribute="top" secondItem="D6O-6g-8x9" secondAttribute="bottom" constant="20" id="C3a-Pt-4YQ"/>
-                            <constraint firstItem="xgW-dm-XQf" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="L6b-7z-7n1"/>
-                            <constraint firstItem="KkP-fm-W4b" firstAttribute="top" secondItem="xgW-dm-XQf" secondAttribute="bottom" constant="16" id="N7k-6S-Nc9"/>
-                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="top" secondItem="KkP-fm-W4b" secondAttribute="bottom" constant="6" id="Ob7-9N-LM4"/>
-                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="PWc-8r-KMn"/>
-                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="S4n-6g-2pN"/>
-                            <constraint firstItem="KkP-fm-W4b" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="Wv1-2g-Mf1"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="mG0-3Z-hR8"/>
-                            <constraint firstItem="KkP-fm-W4b" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="pG3-6f-qYx"/>
-                            <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="kCh-bn-1Yk" secondAttribute="bottom" constant="12" id="t8L-0n-4FJ"/>
-                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="u4P-Rt-5mQ"/>
-                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerY" secondItem="bC1-0o-QnV" secondAttribute="centerY" id="t2H-9H-3rU"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="G8v-2U-rQd" secondAttribute="trailing" constant="76" id="0ud-0m-6ed"/>
+                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="7Ga-qN-reB"/>
+                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="top" secondItem="xgW-dm-XQf" secondAttribute="bottom" constant="8" symbolic="YES" id="EA0-oh-5WJ"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="kCh-bn-1Yk" secondAttribute="bottom" constant="16" id="Fwk-ke-jJP"/>
+                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="76" id="PZp-Sl-Jld"/>
+                            <constraint firstItem="xgW-dm-XQf" firstAttribute="top" secondItem="D6O-6g-8x9" secondAttribute="bottom" constant="8" id="VaK-yl-du0"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="bottom" secondItem="G8v-2U-rQd" secondAttribute="bottom" constant="32" id="Zqk-yp-mKl"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="xgW-dm-XQf" secondAttribute="trailing" constant="116" id="cI8-eG-izX"/>
+                            <constraint firstItem="D6O-6g-8x9" firstAttribute="top" secondItem="bC1-0o-QnV" secondAttribute="top" constant="32" id="htu-L4-6A8"/>
+                            <constraint firstItem="o3f-Qm-n2A" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="iRc-ij-1mg"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="D6O-6g-8x9" secondAttribute="trailing" constant="24" id="oNf-bV-oaf"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="76" id="omK-bx-fOZ"/>
+                            <constraint firstItem="D6O-6g-8x9" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="pcF-Zj-cW5"/>
+                            <constraint firstItem="xgW-dm-XQf" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="116" id="qPk-fu-pbB"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="kCh-bn-1Yk" secondAttribute="trailing" constant="76" id="r5Z-nk-0lh"/>
+                            <constraint firstItem="bC1-0o-QnV" firstAttribute="trailing" secondItem="o3f-Qm-n2A" secondAttribute="trailing" constant="24" id="uuU-m8-TEG"/>
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="Profile" image="person.crop.circle" catalog="system" id="ePm-9t-3kE"/>
@@ -692,7 +695,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Jp3-1x-8oG" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="5256.7164179104475" y="1364.0732265446222"/>
+            <point key="canvasLocation" x="5256.7164179104475" y="1363.386727688787"/>
         </scene>
         <!--Tab Bar Controller-->
         <scene sceneID="sbi-Kw-ZDV">
@@ -794,6 +797,7 @@
         <image name="arrow.down" catalog="system" width="118" height="128"/>
         <image name="cloud.fill" catalog="system" width="128" height="87"/>
         <image name="faceid" catalog="system" width="128" height="115"/>
+        <image name="key.fill" catalog="system" width="82" height="128"/>
         <image name="launch_background.jpeg" width="706" height="1426"/>
         <image name="location.fill" catalog="system" width="128" height="119"/>
         <image name="logo.png" width="300" height="282"/>
@@ -806,7 +810,13 @@
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
         <systemColor name="systemGray6Color">
-            <color red="0.94901960784313721" green="0.94901960784313721" blue="0.96862745098039216" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.94901960780000005" green="0.94901960780000005" blue="0.96862745100000003" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemRedColor">
+            <color red="1" green="0.23137254900000001" blue="0.18823529410000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="tintColor">
+            <color red="0.0" green="0.47843137250000001" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>
