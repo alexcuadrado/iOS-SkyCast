@@ -626,7 +626,7 @@
                                 <nil key="highlightedColor"/>
                             </label>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="G8v-2U-rQd">
-                                <rect key="frame" x="101" y="687" width="200" height="46"/>
+                                <rect key="frame" x="101" y="491" width="200" height="46"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="200" id="oZ1-0X-s9V"/>
                                     <constraint firstAttribute="height" constant="46" id="q9R-Hn-2sE"/>
@@ -637,21 +637,24 @@
                                         <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                     </backgroundConfiguration>
                                     <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
-                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseForegroundColor" systemColor="systemRedColor"/>
                                 </buttonConfiguration>
                                 <connections>
                                     <action selector="logOutTapped:" destination="pR0-FI-leX" eventType="touchUpInside" id="MeQ-7R-N8F"/>
                                 </connections>
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="kCh-bn-1Yk">
-                                <rect key="frame" x="101" y="745" width="200" height="44"/>
+                                <rect key="frame" x="101" y="431" width="200" height="46"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="200" id="V5O-3t-9F7"/>
-                                    <constraint firstAttribute="height" constant="44" id="r7W-jB-uN6"/>
+                                    <constraint firstAttribute="height" constant="46" id="r7W-jB-uN6"/>
                                 </constraints>
                                 <state key="normal" title="Clear Keychain"/>
-                                <buttonConfiguration key="configuration" style="plain" title="Clear Keychain">
-                                    <fontDescription key="titleFontDescription" type="system" weight="semibold" pointSize="16"/>
+                                <buttonConfiguration key="configuration" style="plain" image="key.fill" catalog="system" title="Clear Keychain" imagePadding="12">
+                                    <backgroundConfiguration key="background" cornerRadius="23">
+                                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </backgroundConfiguration>
+                                    <fontDescription key="titleFontDescription" type="boldSystem" pointSize="17"/>
                                     <color key="baseForegroundColor" systemColor="systemRedColor"/>
                                 </buttonConfiguration>
                                 <connections>
@@ -674,9 +677,9 @@
                             <constraint firstItem="KkP-fm-W4b" firstAttribute="trailing" secondItem="bC1-0o-QnV" secondAttribute="trailing" constant="-24" id="Wv1-2g-Mf1"/>
                             <constraint firstItem="G8v-2U-rQd" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="mG0-3Z-hR8"/>
                             <constraint firstItem="KkP-fm-W4b" firstAttribute="leading" secondItem="bC1-0o-QnV" secondAttribute="leading" constant="24" id="pG3-6f-qYx"/>
-                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="top" secondItem="G8v-2U-rQd" secondAttribute="bottom" constant="12" id="t8L-0n-4FJ"/>
+                            <constraint firstItem="G8v-2U-rQd" firstAttribute="top" secondItem="kCh-bn-1Yk" secondAttribute="bottom" constant="12" id="t8L-0n-4FJ"/>
                             <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerX" secondItem="bC1-0o-QnV" secondAttribute="centerX" id="u4P-Rt-5mQ"/>
-                            <constraint firstItem="bC1-0o-QnV" firstAttribute="bottom" secondItem="kCh-bn-1Yk" secondAttribute="bottom" constant="24" id="t2H-9H-3rU"/>
+                            <constraint firstItem="kCh-bn-1Yk" firstAttribute="centerY" secondItem="bC1-0o-QnV" secondAttribute="centerY" id="t2H-9H-3rU"/>
                         </constraints>
                     </view>
                     <tabBarItem key="tabBarItem" title="Profile" image="person.crop.circle" catalog="system" id="ePm-9t-3kE"/>
