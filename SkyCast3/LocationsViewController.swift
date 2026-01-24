@@ -239,51 +239,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         tabBarController?.selectedIndex = 0
     }
 
-    func tableView(_ tableView: UITableView, canEditRowAt indexPath: IndexPath) -> Bool {
-        guard tableView == savedLocationsTableView else { return false }
-        if showsCurrentLocationRow && indexPath.row == 0 {
-            return false
-        }
-        return true
-    }
-
-    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        guard tableView == savedLocationsTableView else { return nil }
-        if showsCurrentLocationRow && indexPath.row == 0 {
-            return nil
-        }
-
-        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { _, _, completion in
-            let savedIndex = indexPath.row - (self.showsCurrentLocationRow ? 1 : 0)
-            guard self.savedLocations.indices.contains(savedIndex) else {
-                completion(false)
-                return
-            }
-
-            let item = self.savedLocations[savedIndex]
-            Task { [weak self] in
-                guard let self = self else { return }
-                do {
-                    try await self.deleteFavoriteDestination(item)
-                    await MainActor.run {
-                        self.savedLocations.remove(at: savedIndex)
-                        self.savedLocationsTableView.deleteRows(at: [indexPath], with: .automatic)
-                        completion(true)
-                    }
-                } catch {
-                    await MainActor.run {
-                        self.showAlert(title: "Unable to delete location", message: error.localizedDescription)
-                        completion(false)
-                    }
-                }
-            }
-        }
-
-        let configuration = UISwipeActionsConfiguration(actions: [deleteAction])
-        configuration.performsFirstActionWithFullSwipe = true
-        return configuration
-    }
-
     private func updateSuggestionsHeight() {
         guard !suggestionsTableView.isHidden else {
             suggestionsHeightConstraint.constant = 0
@@ -365,17 +320,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             .document(userID)
             .collection("favorite_destinations")
             .addDocument(data: data)
-    }
-
-    private func deleteFavoriteDestination(_ destination: FavoriteDestination) async throws {
-        let userID = try currentUserID()
-        guard let documentID = destination.id else { return }
-        try await db
-            .collection("users")
-            .document(userID)
-            .collection("favorite_destinations")
-            .document(documentID)
-            .delete()
     }
     
     private func fetchFavoriteDestinations() async throws -> [FavoriteDestination] {
