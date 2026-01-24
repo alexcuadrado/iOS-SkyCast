@@ -20,6 +20,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     private let fallbackLocation = (lat: 41.3874, lon: 2.1686)
     private let locationManager = CLLocationManager()
     private var isLoadingWeather = false
+    private var lastRequestedLocation: (lat: Double, lon: Double, isCurrentLocation: Bool, title: String?)?
     
     private var currentItem: CurrentWeatherItem?
     private var hourlyItems: [HourlyItem] = []
@@ -62,6 +63,11 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         configureLocation()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        refreshWeatherOnAppear()
+    }
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -97,11 +103,37 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
             Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
         }
     }
+
+    private func refreshWeatherOnAppear() {
+        if let lastLocation = lastRequestedLocation {
+            Task {
+                await loadWeather(
+                    lat: lastLocation.lat,
+                    lon: lastLocation.lon,
+                    isCurrentLocation: lastLocation.isCurrentLocation,
+                    locationTitle: lastLocation.title
+                )
+            }
+            return
+        }
+
+        switch locationManager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            locationManager.requestLocation()
+        case .denied, .restricted:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
+        case .notDetermined:
+            break
+        @unknown default:
+            Task { await loadWeather(lat: fallbackLocation.lat, lon: fallbackLocation.lon, isCurrentLocation: false) }
+        }
+    }
     
     private func loadWeather(lat: Double, lon: Double, isCurrentLocation: Bool, locationTitle: String? = nil) async {
         guard !isLoadingWeather else { return }
         isLoadingWeather = true
         defer { isLoadingWeather = false }
+        lastRequestedLocation = (lat: lat, lon: lon, isCurrentLocation: isCurrentLocation, title: locationTitle)
         do {
             let response = try await weatherService.fetchWeather(lat: lat, lon: lon)
             let now = Date()

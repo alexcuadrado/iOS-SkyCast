@@ -10,7 +10,7 @@ final class MetNoWeatherService: WeatherProviding {
     private let baseURL: URL
 
     init(
-        session: URLSession = .shared,
+        session: URLSession = MetNoWeatherService.makeEphemeralSession(),
         userAgent: String,
         baseURL: URL = URL(string: "https://api.met.no/weatherapi/locationforecast/2.0/compact")!
     ) {
@@ -33,7 +33,7 @@ final class MetNoWeatherService: WeatherProviding {
         var request = URLRequest(url: url)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.cachePolicy = .returnCacheDataElseLoad
+        request.cachePolicy = .reloadIgnoringLocalCacheData
 
         let (data, response) = try await session.data(for: request)
         guard let httpResponse = response as? HTTPURLResponse else {
@@ -71,6 +71,13 @@ final class MetNoWeatherService: WeatherProviding {
         formatter.formatOptions = [.withInternetDateTime]
         return formatter
     }()
+
+    private static func makeEphemeralSession() -> URLSession {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.urlCache = nil
+        return URLSession(configuration: configuration)
+    }
 }
 
 enum WeatherServiceError: Error {
