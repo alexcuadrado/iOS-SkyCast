@@ -6,10 +6,11 @@
 //
 
 import UIKit
+import CoreLocation
 import FirebaseAuth
 import FirebaseFirestore
 
-class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
+class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate, CLLocationManagerDelegate {
 
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var suggestionsTableView: UITableView!
@@ -20,9 +21,11 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var debounceTimer: Timer?
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
+    private let locationManager = CLLocationManager()
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [FavoriteDestination] = []
+    private var currentLocation: FavoriteDestination?
     private let db = Firestore.firestore()
 
     override func viewDidLoad() {
@@ -39,7 +42,19 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
 
+        locationManager.delegate = self
+        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
+        locationManager.requestWhenInUseAuthorization()
+
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         Task { await loadSavedLocations() }
+        let status = locationManager.authorizationStatus
+        if status == .authorizedAlways || status == .authorizedWhenInUse {
+            locationManager.startUpdatingLocation()
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -132,7 +147,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         if tableView == suggestionsTableView {
             return suggestions.count
         }
-        return savedLocations.count
+        return savedLocations.count + (currentLocation == nil ? 0 : 1)
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -152,7 +167,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return UITableViewCell()
         }
 
-        let item = savedLocations[indexPath.row]
+        if let currentLocation = currentLocation, indexPath.row == 0 {
+            cell.configure(city: currentLocation.city, country: "", temperature: currentLocation.temperature, iconSystemName: currentLocation.iconSystemName)
+            cell.selectionStyle = .none
+            return cell
+        }
+
+        let savedIndex = currentLocation == nil ? indexPath.row : indexPath.row - 1
+        let item = savedLocations[savedIndex]
         cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
         cell.selectionStyle = .none
         return cell
@@ -163,7 +185,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if tableView == suggestionsTableView {
             let item = suggestions[indexPath.row]
-            searchBar.text = item.name
+            searchBar.text = ""
             suggestions = []
             suggestionsTableView.isHidden = true
             suggestionsTableView.reloadData()
@@ -194,7 +216,22 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return
         }
 
-        let item = savedLocations[indexPath.row]
+        if let currentLocation = currentLocation, indexPath.row == 0 {
+            NotificationCenter.default.post(
+                name: .savedLocationSelected,
+                object: nil,
+                userInfo: [
+                    "lat": currentLocation.latitude,
+                    "lon": currentLocation.longitude,
+                    "city": currentLocation.city
+                ]
+            )
+            tabBarController?.selectedIndex = 0
+            return
+        }
+
+        let savedIndex = currentLocation == nil ? indexPath.row : indexPath.row - 1
+        let item = savedLocations[savedIndex]
         NotificationCenter.default.post(
             name: .savedLocationSelected,
             object: nil,
@@ -205,6 +242,48 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             ]
         )
         tabBarController?.selectedIndex = 0
+    }
+
+    func tableView(_ tableView: UITableView,
+                   trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard tableView == savedLocationsTableView else { return nil }
+
+        if currentLocation != nil && indexPath.row == 0 {
+            return nil
+        }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: "Delete") { [weak self] _, _, completion in
+            guard let self = self else {
+                completion(false)
+                return
+            }
+
+            let savedIndex = self.currentLocation == nil ? indexPath.row : indexPath.row - 1
+            let destination = self.savedLocations[savedIndex]
+
+            Task { [weak self] in
+                guard let self = self else {
+                    completion(false)
+                    return
+                }
+
+                do {
+                    try await self.deleteFavoriteDestination(destination)
+                    await MainActor.run {
+                        self.savedLocations.remove(at: savedIndex)
+                        self.savedLocationsTableView.deleteRows(at: [indexPath], with: .automatic)
+                    }
+                    completion(true)
+                } catch {
+                    await MainActor.run {
+                        self.showAlert(title: "Unable to delete location", message: error.localizedDescription)
+                    }
+                    completion(false)
+                }
+            }
+        }
+
+        return UISwipeActionsConfiguration(actions: [deleteAction])
     }
 
     private func updateSuggestionsHeight() {
@@ -221,6 +300,21 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     }
 
     private func refreshSavedLocationsWeather() async {
+        if let current = currentLocation {
+            do {
+                let response = try await weatherService.fetchWeather(lat: current.latitude, lon: current.longitude)
+                guard let currentSeries = response.properties.timeseries.first else { return }
+                let weather = WeatherMapper.makeCurrent(from: currentSeries)
+                await MainActor.run {
+                    self.currentLocation?.temperature = weather.temperatureText
+                    self.currentLocation?.iconSystemName = weather.systemIconName
+                    self.savedLocationsTableView.reloadRows(at: [IndexPath(row: 0, section: 0)], with: .automatic)
+                }
+            } catch {
+                print("Current location weather error: \(error)")
+            }
+        }
+
         for index in savedLocations.indices {
             let location = savedLocations[index]
             do {
@@ -230,7 +324,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                 await MainActor.run {
                     savedLocations[index].temperature = current.temperatureText
                     savedLocations[index].iconSystemName = current.systemIconName
-                    savedLocationsTableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+                    let row = (self.currentLocation == nil) ? index : index + 1
+                    savedLocationsTableView.reloadRows(at: [IndexPath(row: row, section: 0)], with: .automatic)
                 }
             } catch {
                 print("Saved location weather error for \(location.city): \(error)")
@@ -242,11 +337,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     
     private enum FavoriteError: LocalizedError {
         case notAuthenticated
+        case missingDocumentID
         
         var errorDescription: String? {
             switch self {
             case .notAuthenticated:
                 return "You must be logged in to manage favorite locations."
+            case .missingDocumentID:
+                return "Unable to delete this location right now."
             }
         }
     }
@@ -272,6 +370,20 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             .document(userID)
             .collection("favorite_destinations")
             .addDocument(data: data)
+    }
+
+    private func deleteFavoriteDestination(_ destination: FavoriteDestination) async throws {
+        let userID = try currentUserID()
+        guard let documentID = destination.id else {
+            throw FavoriteError.missingDocumentID
+        }
+
+        try await db
+            .collection("users")
+            .document(userID)
+            .collection("favorite_destinations")
+            .document(documentID)
+            .delete()
     }
     
     private func fetchFavoriteDestinations() async throws -> [FavoriteDestination] {
@@ -321,6 +433,54 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
         present(alert, animated: true, completion: nil)
+    }
+
+    // MARK: - CLLocationManagerDelegate
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        switch manager.authorizationStatus {
+        case .authorizedAlways, .authorizedWhenInUse:
+            manager.startUpdatingLocation()
+        case .denied, .restricted:
+            manager.stopUpdatingLocation()
+            if currentLocation != nil {
+                currentLocation = nil
+                savedLocationsTableView.reloadData()
+            }
+        case .notDetermined:
+            break
+        @unknown default:
+            break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else { return }
+        manager.stopUpdatingLocation()
+
+        let updated = FavoriteDestination(
+            id: nil,
+            city: "Current location",
+            country: "",
+            latitude: location.coordinate.latitude,
+            longitude: location.coordinate.longitude
+        )
+
+        let shouldReload = currentLocation == nil
+            || currentLocation?.latitude != updated.latitude
+            || currentLocation?.longitude != updated.longitude
+
+        currentLocation = updated
+
+        if shouldReload {
+            savedLocationsTableView.reloadData()
+        }
+
+        Task { await refreshSavedLocationsWeather() }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        print("Location error: \(error.localizedDescription)")
     }
 
 }

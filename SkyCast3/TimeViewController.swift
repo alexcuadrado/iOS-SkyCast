@@ -20,6 +20,14 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
     private let fallbackLocation = (lat: 41.3874, lon: 2.1686)
     private let locationManager = CLLocationManager()
     private var isLoadingWeather = false
+
+    private struct LastLocation {
+        let lat: Double
+        let lon: Double
+        let isCurrentLocation: Bool
+        let title: String?
+    }
+    private var lastRequestedLocation: LastLocation?
     
     private var currentItem: CurrentWeatherItem?
     private var hourlyItems: [HourlyItem] = []
@@ -62,6 +70,19 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         configureLocation()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if let last = lastRequestedLocation {
+            if last.isCurrentLocation {
+                configureLocation()
+            } else {
+                Task { await loadWeather(lat: last.lat, lon: last.lon, isCurrentLocation: false, locationTitle: last.title) }
+            }
+        } else {
+            configureLocation()
+        }
+    }
+
     deinit {
         NotificationCenter.default.removeObserver(self)
     }
@@ -102,6 +123,7 @@ class TimeViewController: UIViewController, CLLocationManagerDelegate {
         guard !isLoadingWeather else { return }
         isLoadingWeather = true
         defer { isLoadingWeather = false }
+        lastRequestedLocation = LastLocation(lat: lat, lon: lon, isCurrentLocation: isCurrentLocation, title: locationTitle)
         do {
             let response = try await weatherService.fetchWeather(lat: lat, lon: lon)
             let now = Date()
