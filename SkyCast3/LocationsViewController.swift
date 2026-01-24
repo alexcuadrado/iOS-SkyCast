@@ -6,6 +6,8 @@
 //
 
 import UIKit
+import FirebaseAuth
+import FirebaseFirestore
 
 class LocationsViewController: UIViewController, UISearchBarDelegate, UITableViewDataSource, UITableViewDelegate {
 
@@ -20,13 +22,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
     
     private var suggestions: [GeoSearchResult] = []
-    private var savedLocations: [SavedLocation] = [
-        SavedLocation(city: "Madrid", country: "Spain", latitude: 40.4168, longitude: -3.7038),
-        SavedLocation(city: "Barcelona", country: "Spain", latitude: 41.3874, longitude: 2.1686),
-        SavedLocation(city: "London", country: "United Kingdom", latitude: 51.5072, longitude: -0.1276),
-        SavedLocation(city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522),
-        SavedLocation(city: "Berlin", country: "Germany", latitude: 52.5200, longitude: 13.4050)
-    ]
+    private var savedLocations: [FavoriteDestination] = []
+    private let db = Firestore.firestore()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -42,7 +39,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
 
-        Task { await refreshSavedLocationsWeather() }
+        Task { await loadSavedLocations() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -115,13 +112,18 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         let country: String?
     }
 
-    private struct SavedLocation {
+    private struct FavoriteDestination: Codable {
+        var id: String?
         let city: String
         let country: String
         let latitude: Double
         let longitude: Double
         var temperature: String = "--"
         var iconSystemName: String = "cloud"
+        
+        enum CodingKeys: String, CodingKey {
+            case city, country, latitude, longitude
+        }
     }
 
     // MARK: - UITableViewDataSource
@@ -170,7 +172,25 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 
             // Manejo seguro del opcional
             let countryName = item.country ?? "Unknown"
-            print("Selected city: \(item.name), \(countryName) [\(item.latitude), \(item.longitude)]")
+            let destination = FavoriteDestination(
+                id: nil,
+                city: item.name,
+                country: countryName,
+                latitude: item.latitude,
+                longitude: item.longitude
+            )
+            
+            Task { [weak self] in
+                guard let self = self else { return }
+                do {
+                    try await self.saveFavoriteDestination(destination)
+                    await self.loadSavedLocations()
+                } catch {
+                    await MainActor.run {
+                        self.showAlert(title: "Unable to save location", message: error.localizedDescription)
+                    }
+                }
+            }
             return
         }
 
@@ -216,6 +236,91 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                 print("Saved location weather error for \(location.city): \(error)")
             }
         }
+    }
+    
+    // MARK: - Firestore (Favorites)
+    
+    private enum FavoriteError: LocalizedError {
+        case notAuthenticated
+        
+        var errorDescription: String? {
+            switch self {
+            case .notAuthenticated:
+                return "You must be logged in to manage favorite locations."
+            }
+        }
+    }
+    
+    private func currentUserID() throws -> String {
+        guard let uid = Auth.auth().currentUser?.uid else {
+            throw FavoriteError.notAuthenticated
+        }
+        return uid
+    }
+    
+    private func saveFavoriteDestination(_ destination: FavoriteDestination) async throws {
+        let userID = try currentUserID()
+        let data: [String: Any] = [
+            "city": destination.city,
+            "country": destination.country,
+            "latitude": destination.latitude,
+            "longitude": destination.longitude
+        ]
+        
+        _ = try await db
+            .collection("users")
+            .document(userID)
+            .collection("favorite_destinations")
+            .addDocument(data: data)
+    }
+    
+    private func fetchFavoriteDestinations() async throws -> [FavoriteDestination] {
+        let userID = try currentUserID()
+        let snapshot = try await db
+            .collection("users")
+            .document(userID)
+            .collection("favorite_destinations")
+            .getDocuments()
+        
+        return snapshot.documents.compactMap { doc in
+            let data = doc.data()
+            guard
+                let city = data["city"] as? String,
+                let country = data["country"] as? String,
+                let latitude = data["latitude"] as? Double,
+                let longitude = data["longitude"] as? Double
+            else {
+                return nil
+            }
+            return FavoriteDestination(
+                id: doc.documentID,
+                city: city,
+                country: country,
+                latitude: latitude,
+                longitude: longitude
+            )
+        }
+    }
+    
+    private func loadSavedLocations() async {
+        do {
+            let locations = try await fetchFavoriteDestinations()
+            await MainActor.run {
+                self.savedLocations = locations
+                self.savedLocationsTableView.reloadData()
+            }
+            await refreshSavedLocationsWeather()
+        } catch {
+            await MainActor.run {
+                self.showAlert(title: "Unable to load locations", message: error.localizedDescription)
+            }
+        }
+    }
+    
+    private func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default, handler: nil))
+        present(alert, animated: true, completion: nil)
     }
 
 }
