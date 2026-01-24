@@ -24,6 +24,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [FavoriteDestination] = []
     private let db = Firestore.firestore()
+    private let showsCurrentLocationRow = true
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -38,6 +39,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         savedLocationsTableView.delegate = self
         savedLocationsTableView.tableFooterView = UIView()
         savedLocationsTableView.register(UINib(nibName: "LocationTableViewCell", bundle: nil), forCellReuseIdentifier: "LocationTableCell")
+        savedLocationsTableView.reloadData()
 
     }
 
@@ -136,7 +138,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         if tableView == suggestionsTableView {
             return suggestions.count
         }
-        return savedLocations.count
+        return savedLocations.count + (showsCurrentLocationRow ? 1 : 0)
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -156,7 +158,14 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return UITableViewCell()
         }
 
-        let item = savedLocations[indexPath.row]
+        if showsCurrentLocationRow && indexPath.row == 0 {
+            cell.configure(city: "Current location", country: nil, temperature: "--", iconSystemName: "location.fill")
+            cell.selectionStyle = .none
+            return cell
+        }
+
+        let savedIndex = indexPath.row - (showsCurrentLocationRow ? 1 : 0)
+        let item = savedLocations[savedIndex]
         cell.configure(city: item.city, country: item.country, temperature: item.temperature, iconSystemName: item.iconSystemName)
         cell.selectionStyle = .none
         return cell
@@ -198,7 +207,18 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             return
         }
 
-        let item = savedLocations[indexPath.row]
+        if showsCurrentLocationRow && indexPath.row == 0 {
+            NotificationCenter.default.post(
+                name: .savedLocationSelected,
+                object: nil,
+                userInfo: ["useCurrentLocation": true]
+            )
+            tabBarController?.selectedIndex = 0
+            return
+        }
+
+        let savedIndex = indexPath.row - (showsCurrentLocationRow ? 1 : 0)
+        let item = savedLocations[savedIndex]
         NotificationCenter.default.post(
             name: .savedLocationSelected,
             object: nil,
@@ -234,7 +254,8 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
                 await MainActor.run {
                     savedLocations[index].temperature = current.temperatureText
                     savedLocations[index].iconSystemName = current.systemIconName
-                    savedLocationsTableView.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
+                    let rowIndex = index + (showsCurrentLocationRow ? 1 : 0)
+                    savedLocationsTableView.reloadRows(at: [IndexPath(row: rowIndex, section: 0)], with: .automatic)
                 }
             } catch {
                 print("Saved location weather error for \(location.city): \(error)")
