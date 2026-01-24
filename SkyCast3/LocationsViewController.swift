@@ -22,8 +22,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     private var currentSearchTask: URLSessionDataTask?
     private let weatherService = MetNoWeatherService(userAgent: "SkyCast3/1.0")
     private let locationManager = CLLocationManager()
-    private var currentLocationTemperature: String = "--"
-    private var currentLocationIconSystemName: String = "location.fill"
     
     private var suggestions: [GeoSearchResult] = []
     private var savedLocations: [FavoriteDestination] = []
@@ -52,7 +50,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         updateCurrentLocationRowVisibility()
-        startCurrentLocationUpdatesIfNeeded()
         Task { await loadSavedLocations() }
     }
 
@@ -167,7 +164,7 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
         }
 
         if showsCurrentLocationRow && indexPath.row == 0 {
-            cell.configure(city: "Current location", country: nil, temperature: currentLocationTemperature, iconSystemName: currentLocationIconSystemName)
+            cell.configure(city: "Current location", country: nil, temperature: "--", iconSystemName: "location.fill")
             cell.selectionStyle = .none
             return cell
         }
@@ -259,12 +256,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
             showsCurrentLocationRow = isAuthorized
             savedLocationsTableView.reloadData()
         }
-    }
-
-    private func startCurrentLocationUpdatesIfNeeded() {
-        guard showsCurrentLocationRow else { return }
-        locationManager.desiredAccuracy = kCLLocationAccuracyKilometer
-        locationManager.startUpdatingLocation()
     }
 
     private func refreshSavedLocationsWeather() async {
@@ -376,40 +367,6 @@ class LocationsViewController: UIViewController, UISearchBarDelegate, UITableVie
 extension LocationsViewController {
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         updateCurrentLocationRowVisibility()
-        if showsCurrentLocationRow {
-            startCurrentLocationUpdatesIfNeeded()
-        } else {
-            manager.stopUpdatingLocation()
-            currentLocationTemperature = "--"
-            currentLocationIconSystemName = "location.fill"
-            savedLocationsTableView.reloadData()
-        }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else { return }
-        manager.stopUpdatingLocation()
-        Task { [weak self] in
-            guard let self = self else { return }
-            do {
-                let response = try await self.weatherService.fetchWeather(lat: location.coordinate.latitude, lon: location.coordinate.longitude)
-                guard let currentSeries = response.properties.timeseries.first else { return }
-                let current = WeatherMapper.makeCurrent(from: currentSeries)
-                await MainActor.run {
-                    self.currentLocationTemperature = current.temperatureText
-                    self.currentLocationIconSystemName = current.systemIconName
-                    if self.showsCurrentLocationRow {
-                        self.savedLocationsTableView.reloadRows(at: [IndexPath(row: 0, section: 0)], with: .automatic)
-                    }
-                }
-            } catch {
-                print("Current location weather error: \(error)")
-            }
-        }
-    }
-
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        print("Location error: \(error.localizedDescription)")
     }
 }
 
